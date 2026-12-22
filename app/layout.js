@@ -8,6 +8,7 @@ import { LanguageProvider } from "@/components/LanguageContext";
 import ScrollSpyNav from "@/components/ScrollSpyNav";
 import { getSettings } from "@/lib/db";
 import { directionsUrl } from "@/lib/geo";
+import { DAYS, formatTime } from "@/lib/hours";
 
 export const dynamic = "force-dynamic";
 
@@ -53,19 +54,56 @@ export default async function RootLayout({ children }) {
         <LanguageProvider>
           <ScrollSpyNav name={s.name} nameMl={s.name_ml} />
           <main>{children}</main>
-          <footer>
-            <p>
-              <strong>{s.name}</strong>
-              <br />
-              {s.address}
-            </p>
-            <p>
-              Alcohol consumption is injurious to health. This website gives food and location information only. It does not
-              sell or take orders for liquor.
-            </p>
-            <p>
-              <Link href="/admin">Owner login</Link>
-            </p>
+          <footer className="site-footer">
+            <div className="footer-grid">
+              <div className="footer-col">
+                <strong className="footer-brand">{s.name}</strong>
+                {s.name_ml && <p lang="ml" className="footer-ml">{s.name_ml}</p>}
+                {s.address && <p>{s.address}</p>}
+                <p className="footer-meta">
+                  Open {formatTime(s.open_time)} – {formatTime(s.close_time)} ·{" "}
+                  {s.closed_day >= 0 && DAYS[s.closed_day] ? `Closed ${DAYS[s.closed_day]}` : "Open all week"}
+                </p>
+              </div>
+
+              <div className="footer-col">
+                <h3>Quick Links</h3>
+                <ul className="footer-links">
+                  <li><Link href="/#menu">Menu &amp; Rates</Link></li>
+                  <li><Link href="/#gallery">Gallery</Link></li>
+                  <li><Link href="/#story">Our Story</Link></li>
+                  <li><Link href="/#find-us">Find Us</Link></li>
+                  <li><Link href="/admin">Owner login</Link></li>
+                </ul>
+              </div>
+
+              <div className="footer-col">
+                <h3>Visit &amp; Contact</h3>
+                <ul className="footer-links">
+                  {s.phone && (
+                    <li>
+                      <a href={`tel:${s.phone.replace(/[^+\d]/g, "")}`}>Call {s.phone}</a>
+                    </li>
+                  )}
+                  {s.location_confirmed && (
+                    <li>
+                      <a href={directionsUrl(s.latitude, s.longitude)} target="_blank" rel="noreferrer">
+                        Get Directions (Google Maps) →
+                      </a>
+                    </li>
+                  )}
+                </ul>
+                {s.landmark && <p className="footer-meta">{s.landmark}</p>}
+              </div>
+            </div>
+
+            <div className="footer-bottom">
+              <p>
+                Alcohol consumption is injurious to health. This website gives food and location information only. It does not
+                sell or take orders for liquor.
+              </p>
+              <p className="footer-copy">&copy; {new Date().getFullYear()} {s.name}</p>
+            </div>
           </footer>
           {/* Always one tap away on phones. */}
           {s.location_confirmed && (
