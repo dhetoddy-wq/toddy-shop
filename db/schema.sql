@@ -17,12 +17,14 @@ create table if not exists settings (
   closed_day int not null default -1,
   announcement text not null default '',
   announcement_active boolean not null default false,
-  hero_image text not null default ''
+  hero_image text not null default '',
+  map_url text not null default ''
 );
 
 alter table settings add column if not exists announcement text not null default '';
 alter table settings add column if not exists announcement_active boolean not null default false;
 alter table settings add column if not exists hero_image text not null default '';
+alter table settings add column if not exists map_url text not null default '';
 
 create table if not exists menu_items (
   id serial primary key,

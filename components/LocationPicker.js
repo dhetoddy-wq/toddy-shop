@@ -4,7 +4,7 @@ import Map from "./Map";
 import { geoMessage } from "./FindUs";
 import { parseCoords } from "@/lib/geo";
 
-export default function LocationPicker({ lat, lng, address = "", landmark = "", directions = "", action }) {
+export default function LocationPicker({ lat, lng, address = "", landmark = "", directions = "", mapUrl = "", action }) {
   const [point, setPoint] = useState({ lat, lng });
   const [addr, setAddr] = useState(address);
   const [pasted, setPasted] = useState("");
@@ -123,6 +123,15 @@ export default function LocationPicker({ lat, lng, address = "", landmark = "", 
           name="landmark"
           defaultValue={landmark}
           placeholder="e.g. Next to the boat jetty"
+        />
+      </label>
+      <label>
+        Google Maps link
+        <input
+          name="map_url"
+          type="url"
+          defaultValue={mapUrl}
+          placeholder="https://maps.app.goo.gl/..."
         />
       </label>
       <label>

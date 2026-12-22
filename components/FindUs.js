@@ -9,10 +9,12 @@ export function geoMessage(error) {
   return "Your location is not available right now.";
 }
 
-export default function FindUs({ name, lat, lng }) {
+export default function FindUs({ name, lat, lng, mapUrl = "" }) {
   const [visitor, setVisitor] = useState(null);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
+  const googleMapsHref = mapUrl && /^https?:\/\//i.test(mapUrl) ? mapUrl : directionsUrl(lat, lng);
+  const shareHref = mapUrl && /^https?:\/\//i.test(mapUrl) ? mapUrl : placeUrl(lat, lng);
 
   function locate() {
     if (!navigator.geolocation || !window.isSecureContext) {
@@ -38,7 +40,7 @@ export default function FindUs({ name, lat, lng }) {
   }
 
   async function share() {
-    const data = { title: name, text: `${name}: location`, url: placeUrl(lat, lng) };
+    const data = { title: name, text: `${name}: location`, url: shareHref };
     try {
       if (navigator.share) return await navigator.share(data);
       await navigator.clipboard.writeText(data.url);
@@ -51,12 +53,12 @@ export default function FindUs({ name, lat, lng }) {
   return (
     <>
       <p className="actions">
-        <a className="button" href={directionsUrl(lat, lng)} target="_blank" rel="noreferrer">Get directions</a>
+        <a className="button" href={googleMapsHref} target="_blank" rel="noreferrer">📍 Open in Google Maps</a>
         <button className="button ghost" onClick={locate} disabled={busy}>How far am I?</button>
         <button className="button ghost" onClick={share}>Share location</button>
         <a
           className="button ghost"
-          href={`https://wa.me/?text=${encodeURIComponent(`${name} ${placeUrl(lat, lng)}`)}`}
+          href={`https://wa.me/?text=${encodeURIComponent(`${name} ${shareHref}`)}`}
           target="_blank"
           rel="noreferrer"
         >

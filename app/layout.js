@@ -7,7 +7,7 @@ import Link from "next/link";
 import { LanguageProvider } from "@/components/LanguageContext";
 import ScrollSpyNav from "@/components/ScrollSpyNav";
 import { getSettings } from "@/lib/db";
-import { directionsUrl } from "@/lib/geo";
+import { mapLink } from "@/lib/geo";
 import { DAYS, formatTime } from "@/lib/hours";
 
 export const dynamic = "force-dynamic";
@@ -87,7 +87,7 @@ export default async function RootLayout({ children }) {
                   )}
                   {s.location_confirmed && (
                     <li>
-                      <a href={directionsUrl(s.latitude, s.longitude)} target="_blank" rel="noreferrer">
+                      <a href={mapLink(s)} target="_blank" rel="noreferrer">
                         Get Directions (Google Maps) →
                       </a>
                     </li>
@@ -107,8 +107,8 @@ export default async function RootLayout({ children }) {
           </footer>
           {/* Always one tap away on phones. */}
           {s.location_confirmed && (
-            <a className="float" href={directionsUrl(s.latitude, s.longitude)} target="_blank" rel="noreferrer">
-              Get directions
+            <a className="float" href={mapLink(s)} target="_blank" rel="noreferrer">
+              📍 Get directions
             </a>
           )}
         </LanguageProvider>

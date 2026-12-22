@@ -6,6 +6,7 @@ import OpenBadge from "@/components/OpenBadge";
 import PrintRatesButton from "@/components/PrintRatesButton";
 import ShapedGallery from "@/components/ShapedGallery";
 import { getGallery, getMenu, getReviews, getSettings } from "@/lib/db";
+import { mapLink } from "@/lib/geo";
 import { DAYS, formatTime } from "@/lib/hours";
 
 const DEFAULT_IMAGES = {
@@ -91,6 +92,11 @@ export default async function Home() {
           <p className="actions">
             <a className="button" href="#menu"><LangText en="Explore Menu & Rates" ml="മെനുവും നിരക്കുകളും" /></a>
             <a className="button ghost" href="#find-us"><LangText en="Find the Shop" ml="വിലാസം കാണുക" /></a>
+            {s.location_confirmed && (
+              <a className="button ghost" href={mapLink(s)} target="_blank" rel="noreferrer">
+                📍 <LangText en="Open in Google Maps" ml="ഗൂഗിൾ മാപ്പ് തുറക്കുക" />
+              </a>
+            )}
           </p>
         </div>
       </section>
@@ -306,7 +312,7 @@ export default async function Home() {
         <h2><LangText en="Find us" ml="ഞങ്ങളെ കണ്ടെത്താൻ" /></h2>
         <OpenBadge settings={s} />
         {s.location_confirmed ? (
-          <FindUs name={s.name} lat={s.latitude} lng={s.longitude} />
+          <FindUs name={s.name} lat={s.latitude} lng={s.longitude} mapUrl={s.map_url} />
         ) : (
           <p className="notice">The map pin has not been set yet. Owner: log in and set the shop&apos;s location.</p>
         )}
@@ -315,6 +321,13 @@ export default async function Home() {
             <h3>Address</h3>
             <p>{s.address}</p>
             {s.landmark && <p><strong>Landmark:</strong> {s.landmark}</p>}
+            {s.location_confirmed && (
+              <p style={{ marginBottom: 0 }}>
+                <a href={mapLink(s)} target="_blank" rel="noreferrer">
+                  <strong>📍 Open in Google Maps →</strong>
+                </a>
+              </p>
+            )}
           </article>
           <article className="card accent-lagoon">
             <h3>How to reach &amp; Parking</h3>

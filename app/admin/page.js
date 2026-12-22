@@ -427,6 +427,7 @@ export default async function Admin({ searchParams }) {
             address={s.address}
             landmark={s.landmark}
             directions={s.directions}
+            mapUrl={s.map_url}
             action={saveLocation}
           />
         )}

@@ -130,15 +130,18 @@ export async function saveLocation(form) {
   const lat = Number(form.get("latitude") || NaN);
   const lng = Number(form.get("longitude") || NaN);
   if (!validCoords(lat, lng)) done("badlocation", form, "location");
+  const rawMapUrl = text(form, "map_url", 500);
+  const mapUrl = /^https?:\/\/[^\s]+$/i.test(rawMapUrl) ? rawMapUrl : "";
   await query(
     `update settings set latitude=$1, longitude=$2, location_confirmed=true,
-     address=$3, landmark=$4, directions=$5 where id=1`,
+     address=$3, landmark=$4, directions=$5, map_url=$6 where id=1`,
     [
       lat,
       lng,
       text(form, "address"),
       text(form, "landmark"),
       text(form, "directions", 1000),
+      mapUrl,
     ]
   );
   done("location", form, "location");
