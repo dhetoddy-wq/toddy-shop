@@ -52,7 +52,7 @@ export default async function RootLayout({ children }) {
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <LanguageProvider>
-          <ScrollSpyNav name={s.name} nameMl={s.name_ml} />
+          <ScrollSpyNav name={s.name} nameMl={s.name_ml} mapHref={s.location_confirmed ? mapLink(s) : ""} />
           <main>{children}</main>
           <footer className="site-footer">
             <div className="footer-grid">
