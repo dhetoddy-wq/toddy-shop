@@ -159,13 +159,15 @@ nav a.nav-cta:hover, nav a.nav-cta.active { background: #b84210; color: #fff; }
     flex-direction: column;
     align-items: center;
     text-decoration: none;
+    cursor: pointer;
     z-index: 2;
     transition: transform .2s ease;
   }
   .hero-guide:hover { transform: translateY(-3px); }
 }
 .guide-arm {
-  transform-origin: 72px 68px;
+  transform-box: fill-box;
+  transform-origin: right top;
   animation: guide-point 1.3s ease-in-out infinite;
 }
 @keyframes guide-point {
@@ -175,7 +177,8 @@ nav a.nav-cta:hover, nav a.nav-cta.active { background: #b84210; color: #fff; }
 .guide-pin-ring {
   fill: none;
   stroke: #d95318;
-  stroke-width: 2.5;
+  stroke-width: 3;
+  transform-box: fill-box;
   transform-origin: center;
   animation: guide-ring 1.5s ease-out infinite;
 }
