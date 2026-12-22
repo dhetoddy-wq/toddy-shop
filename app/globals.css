@@ -268,14 +268,15 @@ nav a.nav-cta:hover, nav a.nav-cta.active { background: #b84210; color: #fff; }
 }
 
 footer.site-footer {
+  max-width: none;
+  width: 100%;
   background: rgba(255, 255, 255, 0.56);
   -webkit-backdrop-filter: var(--blur);
   backdrop-filter: var(--blur);
   border-top: 1.5px solid var(--glass-border);
-  border-radius: 20px 20px 0 0;
+  border-radius: 0;
   font-size: .88rem;
-  padding-top: 1.2rem;
-  padding-bottom: 1.2rem;
+  padding: 1.2rem 20px;
   color: var(--muted);
   margin-top: 2rem;
 }
@@ -283,6 +284,8 @@ footer.site-footer {
   footer.site-footer { padding-bottom: 4.5rem; }
 }
 .footer-grid {
+  max-width: 1040px;
+  margin: 0 auto;
   display: grid;
   gap: 1rem 1.5rem;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -297,7 +300,8 @@ footer.site-footer {
 .footer-links a { text-decoration: none; font-weight: 600; color: var(--ink); }
 .footer-links a:hover { color: var(--clay); text-decoration: underline; }
 .footer-bottom {
-  margin-top: .9rem;
+  max-width: 1040px;
+  margin: .9rem auto 0;
   padding-top: .7rem;
   border-top: 1px solid var(--line);
   display: flex;
