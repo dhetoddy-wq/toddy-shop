@@ -92,13 +92,27 @@ export default async function Home() {
           <p className="actions">
             <a className="button" href="#menu"><LangText en="Explore Menu & Rates" ml="മെനുവും നിരക്കുകളും" /></a>
             <a className="button ghost" href="#find-us"><LangText en="Find the Shop" ml="വിലാസം കാണുക" /></a>
-            {s.location_confirmed && (
-              <a className="button map-pulse-btn" href={mapLink(s)} target="_blank" rel="noreferrer">
-                <span className="pulse-dot" aria-hidden="true" />
-                <LangText en="Open in Google Maps" ml="ഗൂഗിൾ മാപ്പ് തുറക്കുക" />
-              </a>
-            )}
           </p>
+          {s.location_confirmed && (
+            <a
+              className="location-hero-cta"
+              href={mapLink(s)}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <span className="location-pulse-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor">
+                  <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z" />
+                </svg>
+              </span>
+              <span className="location-hero-text">
+                <strong>
+                  <LangText en="Click here to get the location" ml="ലൊക്കേഷൻ ലഭിക്കാൻ ഇവിടെ ക്ലിക്ക് ചെയ്യുക" />
+                </strong>
+                <span>{s.landmark || s.address} · Google Maps →</span>
+              </span>
+            </a>
+          )}
         </div>
       </section>
 
