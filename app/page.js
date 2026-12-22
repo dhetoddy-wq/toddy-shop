@@ -5,6 +5,7 @@ import LocationGuideSvg from "@/components/LocationGuideSvg";
 import MenuExplorer from "@/components/MenuExplorer";
 import OpenBadge from "@/components/OpenBadge";
 import PrintRatesButton from "@/components/PrintRatesButton";
+import ReviewCarousel from "@/components/ReviewCarousel";
 import ShapedGallery from "@/components/ShapedGallery";
 import { getGallery, getMenu, getReviews, getSettings } from "@/lib/db";
 import { mapLink } from "@/lib/geo";
@@ -315,30 +316,7 @@ export default async function Home() {
       <section id="reviews" className="section">
         <h2><LangText en="Guest notes & FAQ" ml="അഭിപ്രായങ്ങളും ചോദ്യങ്ങളും" /></h2>
 
-        {featuredReview && (
-          <article className="testimonial-hero">
-            <img src="/images/chemmeen-prawns.jpg" alt="Kerala Chemmeen Roast" className="testimonial-dish" loading="lazy" />
-            <div>
-              <div className="stars" aria-label={`${featuredReview.rating} out of 5 stars`}>
-                {"★".repeat(Math.max(1, Math.min(5, featuredReview.rating || 5)))}
-              </div>
-              <p style={{ fontSize: "1.08rem", margin: ".4rem 0" }}>&ldquo;{featuredReview.quote}&rdquo;</p>
-              <div className="review-author">— {featuredReview.author}</div>
-            </div>
-          </article>
-        )}
-
-        {otherReviews.length > 0 && (
-          <div className="cards">
-            {otherReviews.map((r) => (
-              <article className="review-card" key={r.id}>
-                <div className="stars" aria-label={`${r.rating} out of 5 stars`}>{"★".repeat(Math.max(1, Math.min(5, r.rating || 5)))}</div>
-                <p>&ldquo;{r.quote}&rdquo;</p>
-                <div className="review-author">— {r.author}</div>
-              </article>
-            ))}
-          </div>
-        )}
+        <ReviewCarousel reviews={reviews} />
 
         <div className="faq-list">
           <details>

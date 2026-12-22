@@ -713,6 +713,65 @@ body { overflow-x: clip; }
 .review-card:nth-child(even) { background: linear-gradient(155deg, rgba(253, 244, 223, 0.8) 0%, rgba(255, 255, 255, 0.5) 100%); border-top-color: var(--turmeric); }
 .stars { color: var(--turmeric); font-size: 1rem; letter-spacing: 2px; margin-bottom: .4rem; }
 .review-author { margin-top: .75rem; font-weight: 600; color: var(--leaf); font-size: .92rem; }
+.review-carousel { margin-top: 1.25rem; }
+.review-viewport {
+  overflow: hidden;
+  border-radius: 22px;
+  background: linear-gradient(135deg, rgba(253, 238, 231, 0.82) 0%, rgba(253, 244, 223, 0.7) 100%);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border: 1.5px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+.review-track {
+  display: flex;
+  transition: transform .55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.review-slide {
+  flex: 0 0 100%;
+  min-width: 100%;
+  display: grid;
+  gap: 1.25rem;
+  align-items: center;
+  padding: 1.5rem 1.75rem;
+}
+@media (min-width: 720px) { .review-slide { grid-template-columns: 190px 1fr; } }
+.review-quote { font-size: 1.08rem; margin: .4rem 0; }
+.review-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .85rem;
+  margin-top: .85rem;
+}
+.review-arrow {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid var(--glass-border);
+  background: var(--glass-strong);
+  color: var(--leaf);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--glass-shadow);
+}
+.review-arrow:hover { background: var(--clay); color: #fff; border-color: var(--clay); }
+.review-dots { display: inline-flex; gap: .45rem; align-items: center; }
+.review-dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(27, 94, 63, 0.25);
+  cursor: pointer;
+  transition: width .2s ease, background .2s ease;
+}
+.review-dot.active { width: 24px; background: var(--clay); }
 .faq-list { display: grid; gap: .75rem; margin-top: 1.25rem; }
 .faq-list details { background: var(--glass-sheen); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border: 1.5px solid var(--glass-border); border-left: 4px solid var(--lagoon); border-radius: 12px; padding: .85rem 1.15rem; box-shadow: var(--glass-shadow); }
 .faq-list details:nth-child(even) { border-left-color: var(--clay); }
