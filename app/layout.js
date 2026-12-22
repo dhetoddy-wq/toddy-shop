@@ -73,7 +73,6 @@ export default async function RootLayout({ children }) {
                   <li><Link href="/#gallery">Gallery</Link></li>
                   <li><Link href="/#story">Our Story</Link></li>
                   <li><Link href="/#find-us">Find Us</Link></li>
-                  <li><Link href="/admin">Owner login</Link></li>
                 </ul>
               </div>
 
@@ -102,7 +101,10 @@ export default async function RootLayout({ children }) {
                 Alcohol consumption is injurious to health. This website gives food and location information only. It does not
                 sell or take orders for liquor.
               </p>
-              <p className="footer-copy">&copy; {new Date().getFullYear()} {s.name}</p>
+              <p className="footer-copy">
+                <Link href="/admin" className="secret-admin-link" aria-label="Owner login">&copy;</Link>{" "}
+                {new Date().getFullYear()} {s.name}
+              </p>
             </div>
           </footer>
           {/* Always one tap away on phones. */}
