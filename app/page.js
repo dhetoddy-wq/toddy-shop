@@ -83,7 +83,7 @@ export default async function Home() {
       )}
 
       <section className="hero-banner">
-        <img src={heroBg} alt={s.name} className="hero-banner-bg" />
+        <img src={heroBg} alt={s.name} className="hero-banner-bg" fetchPriority="high" />
         <div className="hero-banner-content">
           {s.location_confirmed && (
             <a
