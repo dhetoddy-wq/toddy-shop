@@ -6,7 +6,6 @@ export default function LocationGuideSvg({ className = "" }) {
       style={{ overflow: "visible" }}
       aria-hidden="true"
     >
-      <ellipse cx="110" cy="164" rx="46" ry="8" fill="rgba(27, 94, 63, 0.14)" />
       <g className="guide-pin-group" transform="translate(36, 62)">
         <circle cx="0" cy="-2" r="22" className="guide-pin-ring" />
         <path
@@ -27,7 +26,7 @@ export default function LocationGuideSvg({ className = "" }) {
         <path d="M46 88 L34 86" stroke="#e2a878" strokeWidth="4.5" strokeLinecap="round" />
       </g>
       <rect x="89" y="50" width="14" height="14" rx="5" fill="#e2a878" />
-      <circle cx="110" cy="36" r="19" fill="#e2a878" stroke="#1b5e3f" strokeWidth="2" />
+      <circle cx="110" cy="36" r="19" fill="#e2a878" />
       <path d="M91 33 Q93 14 111 14 Q129 15 129 33 Q120 23 110 24 Q100 23 91 33 Z" fill="#231f1b" />
       <circle cx="103" cy="35" r="2.1" fill="#1f1c17" />
       <circle cx="116" cy="35" r="2.1" fill="#1f1c17" />
