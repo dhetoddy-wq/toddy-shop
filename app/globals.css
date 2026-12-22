@@ -189,16 +189,28 @@ nav a.nav-cta:hover, nav a.nav-cta.active { background: #b84210; color: #fff; }
 .hero-guide-badge {
   margin-top: -10px;
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
-  gap: .4rem;
+  gap: .1rem;
   background: var(--clay);
   color: #fff;
   font-size: .8rem;
   font-weight: 700;
-  padding: .28rem .75rem;
-  border-radius: 999px;
+  padding: .35rem .9rem;
+  border-radius: 16px;
   box-shadow: 0 6px 16px rgba(217, 83, 24, 0.32);
   white-space: nowrap;
+  text-align: center;
+}
+.hero-guide-main {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+}
+.hero-guide-ml {
+  font-size: .74rem;
+  font-weight: 600;
+  color: #fde4a6;
 }
 .hero-guide-dot {
   width: 8px;

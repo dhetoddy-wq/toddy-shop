@@ -160,8 +160,11 @@ export default async function Home() {
                 <path d="M104 46 Q110 50 116 46" fill="none" stroke="#a83c0d" strokeWidth="2" strokeLinecap="round" />
               </svg>
               <span className="hero-guide-badge">
-                <span className="hero-guide-dot" aria-hidden="true" />
-                <LangText en="Click here for location!" ml="ലൊക്കേഷൻ ഇവിടെ!" />
+                <span className="hero-guide-main">
+                  <span className="hero-guide-dot" aria-hidden="true" />
+                  <span>Click here for location!</span>
+                </span>
+                <span lang="ml" className="hero-guide-ml">ലൊക്കേഷനായി ഇവിടെ ക്ലിക്ക് ചെയ്യുക</span>
               </span>
             </a>
           )}
