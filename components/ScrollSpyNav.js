@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { LanguageToggle, useLang } from "./LanguageContext";
-import LocationGuideSvg from "./LocationGuideSvg";
 
 const SECTIONS = [
   { id: "kitchen", en: "Highlights", ml: "പ്രത്യേകതകൾ" },
@@ -12,7 +11,7 @@ const SECTIONS = [
   { id: "find-us", en: "Find us", ml: "വിലാസം" },
 ];
 
-export default function ScrollSpyNav({ name, nameMl, mapHref = "" }) {
+export default function ScrollSpyNav({ name, nameMl }) {
   const { t } = useLang();
   const [active, setActive] = useState("");
   const [showTop, setShowTop] = useState(false);
@@ -69,25 +68,6 @@ export default function ScrollSpyNav({ name, nameMl, mapHref = "" }) {
             <LanguageToggle />
           </nav>
         </header>
-        {mapHref && (
-          <div className="mobile-nav-guide-wrap">
-            <a
-              href={mapHref}
-              target="_blank"
-              rel="noreferrer"
-              className="mobile-nav-guide"
-              aria-label="Click here for location on Google Maps"
-            >
-              <LocationGuideSvg className="mobile-nav-guide-svg" />
-              <span className="mobile-nav-guide-text">
-                <strong>
-                  <span className="hero-guide-dot" aria-hidden="true" /> Click here for location!
-                </strong>
-                <span lang="ml">ലൊക്കേഷനായി ഇവിടെ ക്ലിക്ക് ചെയ്യുക</span>
-              </span>
-            </a>
-          </div>
-        )}
       </div>
 
       {showTop && (

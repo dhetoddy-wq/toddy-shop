@@ -82,7 +82,27 @@ export default async function Home() {
       )}
 
       <section className="hero-banner">
-        <img src={heroBg} alt={s.name} className="hero-banner-bg" />
+        <div className="hero-entrance-wrap">
+          <img src={heroBg} alt={s.name} className="hero-banner-bg" />
+          {s.location_confirmed && (
+            <a
+              className="mobile-entrance-guide"
+              href={mapLink(s)}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Click here for location on Google Maps"
+            >
+              <LocationGuideSvg className="mobile-entrance-svg" />
+              <span className="mobile-entrance-badge">
+                <span className="hero-guide-main">
+                  <span className="hero-guide-dot" aria-hidden="true" />
+                  <span>Click here for location!</span>
+                </span>
+                <span lang="ml" className="hero-guide-ml">ലൊക്കേഷനായി ഇവിടെ ക്ലിക്ക് ചെയ്യുക</span>
+              </span>
+            </a>
+          )}
+        </div>
         <div className="hero-banner-content">
           <span className="eyebrow">
             <LangText en="Kerala Family Restaurant · Palakkad" ml="കേരള ഫാമിലി റെസ്റ്റോറന്റ് · പാലക്കാട്" />
