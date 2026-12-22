@@ -150,11 +150,11 @@ nav a.nav-cta:hover, nav a.nav-cta.active { background: #b84210; color: #fff; }
 .hero-guide {
   display: none;
 }
-@media (min-width: 960px) {
+@media (min-width: 1080px) {
   .hero-guide {
     position: absolute;
-    right: clamp(20px, 5vw, 84px);
-    top: 12px;
+    right: clamp(12px, 2vw, 44px);
+    top: 96px;
     display: flex;
     flex-direction: column;
     align-items: center;
