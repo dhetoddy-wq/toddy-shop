@@ -17,31 +17,27 @@ export default function ScrollSpyNav({ name, nameMl }) {
   const [showTop, setShowTop] = useState(false);
 
   useEffect(() => {
-    const update = () => {
-      setShowTop(window.scrollY > 500);
+    const onScroll = () => setShowTop(window.scrollY > 500);
+    window.addEventListener("scroll", onScroll, { passive: true });
 
-      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40) {
-        setActive("find-us");
-        return;
-      }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target?.id) setActive(visible[0].target.id);
+      },
+      { rootMargin: "-25% 0px -60% 0px", threshold: [0.05, 0.2] }
+    );
 
-      const offset = 150;
-      let current = "";
-      for (const { id } of SECTIONS) {
-        const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= offset) {
-          current = id;
-        }
-      }
-      setActive(current);
-    };
+    SECTIONS.forEach(({ id }) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
 
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update, { passive: true });
     return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
+      window.removeEventListener("scroll", onScroll);
+      observer.disconnect();
     };
   }, []);
 
