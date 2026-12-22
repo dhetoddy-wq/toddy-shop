@@ -82,8 +82,8 @@ export default async function Home() {
       )}
 
       <section className="hero-banner">
-        <div className="hero-entrance-wrap">
-          <img src={heroBg} alt={s.name} className="hero-banner-bg" />
+        <img src={heroBg} alt={s.name} className="hero-banner-bg" />
+        <div className="hero-banner-content">
           {s.location_confirmed && (
             <a
               className="mobile-entrance-guide"
@@ -102,8 +102,6 @@ export default async function Home() {
               </span>
             </a>
           )}
-        </div>
-        <div className="hero-banner-content">
           <span className="eyebrow">
             <LangText en="Kerala Family Restaurant · Palakkad" ml="കേരള ഫാമിലി റെസ്റ്റോറന്റ് · പാലക്കാട്" />
           </span>

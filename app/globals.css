@@ -151,21 +151,14 @@ nav a.nav-cta:hover, nav a.nav-cta.active { background: #b84210; color: #fff; }
   display: none;
 }
 .hero-guide-svg { width: 175px; height: 165px; }
-.hero-entrance-wrap {
-  position: relative;
-  width: 100%;
-}
 .mobile-entrance-guide {
-  position: absolute;
-  left: 50%;
-  bottom: 44px;
-  transform: translateX(-50%);
-  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-decoration: none;
   cursor: pointer;
+  margin-top: -22px;
+  margin-bottom: .65rem;
 }
 .mobile-entrance-svg {
   width: 96px;
@@ -192,6 +185,7 @@ nav a.nav-cta:hover, nav a.nav-cta.active { background: #b84210; color: #fff; }
 .mobile-entrance-badge .hero-guide-main { font-size: .64rem; font-weight: 700; }
 .mobile-entrance-badge .hero-guide-ml { font-size: .56rem; }
 @media (min-width: 1080px) {
+  .eyebrow { display: inline-block; }
   .mobile-entrance-guide { display: none; }
   .hero-guide {
     position: absolute;
@@ -312,7 +306,7 @@ footer.site-footer {
 .footer-copy { font-weight: 600; color: var(--ink); white-space: nowrap; }
 
 .eyebrow {
-  display: inline-block;
+  display: none;
   background: rgba(253, 238, 231, 0.85);
   color: #a83c0d;
   border: 1px solid rgba(217, 83, 24, 0.28);
