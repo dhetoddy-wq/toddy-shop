@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { LanguageToggle, useLang } from "./LanguageContext";
+import { useLang } from "./LanguageContext";
 
 const SECTIONS = [
   { id: "kitchen", en: "Highlights", ml: "പ്രത്യേകതകൾ" },
@@ -65,7 +65,6 @@ export default function ScrollSpyNav({ name, nameMl }) {
                 {t(s.en, s.ml)}
               </Link>
             ))}
-            <LanguageToggle />
           </nav>
         </header>
       </div>
