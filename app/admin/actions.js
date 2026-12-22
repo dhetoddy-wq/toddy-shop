@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
   createResetToken,
+  currentUser,
   endSession,
   hashPassword,
   hashToken,
@@ -21,7 +22,7 @@ async function requireAdmin() {
   if (!(await isAdmin())) redirect("/admin");
 }
 
-const VALID_TABS = new Set(["overview", "menu", "gallery", "reviews", "location", "details", "all"]);
+const VALID_TABS = new Set(["overview", "menu", "gallery", "reviews", "location", "details", "account", "all"]);
 
 function done(message, form, fallbackTab = "") {
   revalidatePath("/", "layout");
@@ -83,9 +84,15 @@ export async function logout() {
 
 export async function requestPasswordReset(form) {
   const email = emailOf(form);
+  const recoveryKey = String(form.get("recovery_key") ?? "");
+  const expectedKey = process.env.ADMIN_PASSWORD;
+  if (expectedKey && recoveryKey !== expectedKey) {
+    redirect("/admin?mode=forgot&message=bad_recovery");
+  }
+
   const [user] = await query("select id from users where email = $1", [email]);
   if (!user) {
-    redirect("/admin?mode=forgot&message=reset_sent");
+    redirect("/admin?mode=forgot&message=bad_recovery");
   }
 
   const { token, tokenHash } = createResetToken();
@@ -95,8 +102,30 @@ export async function requestPasswordReset(form) {
     [user.id, tokenHash, expiresAt]
   );
 
-  console.log(`[Password reset] Link for ${email}: /admin?mode=reset&token=${token}`);
-  redirect(`/admin?mode=forgot&message=reset_sent&token=${encodeURIComponent(token)}`);
+  redirect(`/admin?mode=reset&token=${encodeURIComponent(token)}`);
+}
+
+export async function changePassword(form) {
+  const user = await currentUser();
+  if (!user) redirect("/admin");
+
+  const currentPassword = String(form.get("current_password") ?? "");
+  const newPassword = String(form.get("new_password") ?? "");
+  const confirm = String(form.get("confirm") ?? "");
+
+  const [row] = await query("select id, password_hash from users where id = $1", [user.id]);
+  if (!row || !verifyPassword(currentPassword, row.password_hash)) {
+    redirect("/admin?tab=account&message=wrong_current");
+  }
+  if (newPassword.length < 6) {
+    redirect("/admin?tab=account&message=short_password");
+  }
+  if (newPassword !== confirm) {
+    redirect("/admin?tab=account&message=mismatch");
+  }
+
+  await query("update users set password_hash = $1 where id = $2", [hashPassword(newPassword), user.id]);
+  redirect("/admin?tab=account&message=password_updated");
 }
 
 export async function resetPassword(form) {

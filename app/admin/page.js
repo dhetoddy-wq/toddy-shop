@@ -10,6 +10,7 @@ import {
   addGalleryItem,
   addItem,
   addReview,
+  changePassword,
   deleteGalleryItem,
   deleteItem,
   deleteReview,
@@ -38,6 +39,9 @@ const MESSAGES = {
   email_taken: "An account with that email already exists.",
   registration_closed: "Registration is closed because an owner account already exists. Please log in.",
   reset_sent: "If an account exists for that email, a password reset link has been generated.",
+  bad_recovery: "Email or recovery key (ADMIN_PASSWORD) is incorrect.",
+  wrong_current: "Your current password is incorrect.",
+  password_updated: "Password updated successfully.",
   invalid_token: "That reset link is invalid or has expired. Please request a new one.",
   reset_done: "Your password has been updated. You can log in now.",
 };
@@ -114,9 +118,10 @@ export default async function Admin({ searchParams }) {
         {mode === "forgot" && (
           <form action={requestPasswordReset}>
             <h1>Forgot password</h1>
-            <p>Enter your registered email address to generate a password reset link.</p>
+            <p>Enter your registered email and your ADMIN_PASSWORD recovery key from Vercel / .env.local to reset your password.</p>
             <Field label="Email" name="email" type="email" placeholder="owner@example.com" required />
-            <button className="button">Send reset link</button>
+            <Field label="Recovery key (ADMIN_PASSWORD)" name="recovery_key" type="password" placeholder="Your ADMIN_PASSWORD" required />
+            <button className="button">Continue to reset password</button>
           </form>
         )}
 
@@ -162,7 +167,7 @@ export default async function Admin({ searchParams }) {
   const unavailableCount = menu.filter((i) => !i.available).length;
   const usingSupabaseDb = Boolean(process.env.DATABASE_URL);
   const usingSupabaseStorage = Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
-  const validTabs = ["overview", "menu", "gallery", "reviews", "location", "details", "all"];
+  const validTabs = ["overview", "menu", "gallery", "reviews", "location", "details", "account", "all"];
   const tab = validTabs.includes(params.tab) ? params.tab : "overview";
   const show = (section) => tab === "all" || tab === section;
 
@@ -173,6 +178,7 @@ export default async function Admin({ searchParams }) {
     { id: "reviews", label: "Guest Reviews", count: reviews.length },
     { id: "location", label: "Shop Location" },
     { id: "details", label: "Details & Banner" },
+    { id: "account", label: "Password & Account" },
     { id: "all", label: "All Sections" },
   ];
 
@@ -460,6 +466,17 @@ export default async function Admin({ searchParams }) {
               </select>
             </label>
             <button className="button">Save details</button>
+          </form>
+        )}
+
+        {show("account") && (
+          <form action={changePassword} className="panel">
+            <h2>Change admin password</h2>
+            <p>Signed in as <strong>{user.email}</strong>. Update your login password below.</p>
+            <Field label="Current password" name="current_password" type="password" required />
+            <Field label="New password (min 6 characters)" name="new_password" type="password" minLength={6} required />
+            <Field label="Confirm new password" name="confirm" type="password" minLength={6} required />
+            <button className="button">Update password</button>
           </form>
         )}
       </div>
