@@ -387,10 +387,11 @@ export default async function Admin({ searchParams }) {
                 </label>
               </div>
               <Field label="Quote" name="quote" placeholder="What they loved about the food or seating" required />
+              <ImageUploadField label="Reviewer / dish photo (optional)" name="image_url" />
               <button className="button">Add review</button>
             </form>
             {reviews.map((r) => (
-              <form action={updateReview} className="admin-item" key={`${r.id}-${r.author}-${r.rating}-${r.quote}`}>
+              <form action={updateReview} className="admin-item" key={`${r.id}-${r.author}-${r.rating}-${r.quote}-${r.image_url || ""}`}>
                 <input type="hidden" name="id" value={r.id} />
                 <input type="hidden" name="tab" value={tab} />
                 <div className="admin-grid">
@@ -411,6 +412,7 @@ export default async function Admin({ searchParams }) {
                   Quote
                   <input name="quote" defaultValue={r.quote} required />
                 </label>
+                <ImageUploadField label="Reviewer / dish photo (optional)" name="image_url" defaultValue={r.image_url || ""} />
                 <div className="row">
                   <button className="button">Save</button>
                   <ConfirmDeleteButton formAction={deleteReview} message={`Delete review by "${r.author}"?`} />

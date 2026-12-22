@@ -34,13 +34,15 @@ export default function ReviewCarousel({ reviews }) {
       <div className="review-viewport">
         <div className="review-track" style={{ transform: `translateX(-${index * 100}%)` }}>
           {reviews.map((r) => (
-            <article className="review-slide" key={r.id}>
-              <img
-                src="/images/chemmeen-prawns.jpg"
-                alt="Kerala Chemmeen Roast"
-                className="testimonial-dish"
-                loading="lazy"
-              />
+            <article className={`review-slide${r.image_url ? "" : " review-slide--text"}`} key={r.id}>
+              {r.image_url && (
+                <img
+                  src={r.image_url}
+                  alt={r.author}
+                  className="testimonial-dish"
+                  loading="lazy"
+                />
+              )}
               <div>
                 <div className="stars" aria-label={`${r.rating} out of 5 stars`}>
                   {"★".repeat(Math.max(1, Math.min(5, r.rating || 5)))}

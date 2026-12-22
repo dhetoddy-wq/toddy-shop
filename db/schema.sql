@@ -67,8 +67,11 @@ create table if not exists reviews (
   id serial primary key,
   author text not null,
   quote text not null,
-  rating int not null default 5
+  rating int not null default 5,
+  image_url text not null default ''
 );
+
+alter table reviews add column if not exists image_url text not null default '';
 
 -- Blocks Supabase's public API from these tables.
 -- The app connects directly to the database, so it still works.

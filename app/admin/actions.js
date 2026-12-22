@@ -269,8 +269,14 @@ export async function addReview(form) {
   const author = text(form, "author", 80);
   const quote = text(form, "quote", 400);
   const rating = Math.min(5, Math.max(1, Number(form.get("rating")) || 5));
+  const imageUrl = imageUrlOf(form);
   if (author && quote) {
-    await query("insert into reviews (author, quote, rating) values ($1,$2,$3)", [author, quote, rating]);
+    await query("insert into reviews (author, quote, rating, image_url) values ($1,$2,$3,$4)", [
+      author,
+      quote,
+      rating,
+      imageUrl,
+    ]);
   }
   done("saved", form, "reviews");
 }
@@ -281,8 +287,15 @@ export async function updateReview(form) {
   const author = text(form, "author", 80);
   const quote = text(form, "quote", 400);
   const rating = Math.min(5, Math.max(1, Number(form.get("rating")) || 5));
+  const imageUrl = imageUrlOf(form);
   if (id && author && quote) {
-    await query("update reviews set author=$1, quote=$2, rating=$3 where id=$4", [author, quote, rating, id]);
+    await query("update reviews set author=$1, quote=$2, rating=$3, image_url=$4 where id=$5", [
+      author,
+      quote,
+      rating,
+      imageUrl,
+      id,
+    ]);
   }
   done("saved", form, "reviews");
 }
