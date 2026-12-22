@@ -93,8 +93,9 @@ export default async function Home() {
             <a className="button" href="#menu"><LangText en="Explore Menu & Rates" ml="മെനുവും നിരക്കുകളും" /></a>
             <a className="button ghost" href="#find-us"><LangText en="Find the Shop" ml="വിലാസം കാണുക" /></a>
             {s.location_confirmed && (
-              <a className="button ghost" href={mapLink(s)} target="_blank" rel="noreferrer">
-                📍 <LangText en="Open in Google Maps" ml="ഗൂഗിൾ മാപ്പ് തുറക്കുക" />
+              <a className="button map-pulse-btn" href={mapLink(s)} target="_blank" rel="noreferrer">
+                <span className="pulse-dot" aria-hidden="true" />
+                <LangText en="Open in Google Maps" ml="ഗൂഗിൾ മാപ്പ് തുറക്കുക" />
               </a>
             )}
           </p>

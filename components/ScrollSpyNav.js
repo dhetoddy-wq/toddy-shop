@@ -11,7 +11,7 @@ const SECTIONS = [
   { id: "find-us", en: "Find us", ml: "വിലാസം" },
 ];
 
-export default function ScrollSpyNav({ name, nameMl }) {
+export default function ScrollSpyNav({ name, nameMl, mapHref = "" }) {
   const { t } = useLang();
   const [active, setActive] = useState("");
   const [showTop, setShowTop] = useState(false);
@@ -65,6 +65,19 @@ export default function ScrollSpyNav({ name, nameMl }) {
                 {t(s.en, s.ml)}
               </Link>
             ))}
+            {mapHref && (
+              <a
+                href={mapHref}
+                target="_blank"
+                rel="noreferrer"
+                className="nav-map-pill"
+                aria-label="Open shop location in Google Maps"
+                title="Open in Google Maps"
+              >
+                <span className="pulse-dot" aria-hidden="true" />
+                <span>{t("Location", "ലൊക്കേഷൻ")}</span>
+              </a>
+            )}
             <LanguageToggle />
           </nav>
         </header>
