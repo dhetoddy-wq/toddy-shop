@@ -113,6 +113,57 @@ export default async function Home() {
               </span>
             </a>
           )}
+          {s.location_confirmed && (
+            <a
+              className="hero-guide"
+              href={mapLink(s)}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Click here to get the location on Google Maps"
+            >
+              <svg viewBox="0 0 170 175" width="150" height="155" aria-hidden="true">
+                {/* Soft ground shadow */}
+                <ellipse cx="96" cy="162" rx="44" ry="8" fill="rgba(27, 94, 63, 0.14)" />
+                {/* Pulsing pin target near pointing hand */}
+                <g className="guide-pin-group" transform="translate(26, 76)">
+                  <circle cx="0" cy="0" r="14" className="guide-pin-ring" />
+                  <circle cx="0" cy="0" r="7" fill="#1b5e3f" />
+                  <path
+                    d="M0-13c-4.4 0-8 3.5-8 7.8 0 5.5 8 13.2 8 13.2s8-7.7 8-13.2C8-9.5 4.4-13 0-13zm0 10.5a2.7 2.7 0 1 1 0-5.4 2.7 2.7 0 0 1 0 5.4z"
+                    fill="#d95318"
+                  />
+                </g>
+                {/* Mundu (lower wrap) */}
+                <path d="M74 106 L118 106 L122 158 L70 158 Z" fill="#fdfaf2" stroke="#1b5e3f" strokeWidth="2.5" />
+                <line x1="71" y1="149" x2="121" y2="149" stroke="#d49422" strokeWidth="3.5" />
+                {/* Torso / shirt */}
+                <path d="M68 62 Q96 54 124 62 L120 108 L72 108 Z" fill="#ffffff" stroke="#1b5e3f" strokeWidth="2.5" />
+                <path d="M90 60 L96 72 L102 60" fill="none" stroke="#1b5e3f" strokeWidth="2" />
+                {/* Right arm resting */}
+                <path d="M122 66 Q134 86 126 105" fill="none" stroke="#e2a878" strokeWidth="9" strokeLinecap="round" />
+                {/* Animated pointing arm & hand */}
+                <g className="guide-arm">
+                  <path d="M72 68 Q52 78 36 86" fill="none" stroke="#e2a878" strokeWidth="9.5" strokeLinecap="round" />
+                  <circle cx="34" cy="86" r="5.5" fill="#e2a878" />
+                  <path d="M32 86 L20 84" stroke="#e2a878" strokeWidth="4.5" strokeLinecap="round" />
+                </g>
+                {/* Neck & head */}
+                <rect x="89" y="48" width="14" height="14" rx="5" fill="#e2a878" />
+                <circle cx="96" cy="34" r="19" fill="#e2a878" stroke="#1b5e3f" strokeWidth="2" />
+                {/* Hair */}
+                <path d="M77 31 Q79 12 97 12 Q115 13 115 31 Q106 21 96 22 Q86 21 77 31 Z" fill="#231f1b" />
+                {/* Eyes, mustache, smile */}
+                <circle cx="89" cy="33" r="2.1" fill="#1f1c17" />
+                <circle cx="102" cy="33" r="2.1" fill="#1f1c17" />
+                <path d="M87 40 Q96 36 105 40" fill="none" stroke="#231f17" strokeWidth="2.5" strokeLinecap="round" />
+                <path d="M90 44 Q96 48 102 44" fill="none" stroke="#a83c0d" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+              <span className="hero-guide-badge">
+                <span className="hero-guide-dot" aria-hidden="true" />
+                <LangText en="Click here for location!" ml="ലൊക്കേഷൻ ഇവിടെ!" />
+              </span>
+            </a>
+          )}
         </div>
       </section>
 

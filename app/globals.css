@@ -147,6 +147,67 @@ nav a.nav-cta:hover, nav a.nav-cta.active { background: #b84210; color: #fff; }
   font-weight: 600;
   color: var(--clay);
 }
+.hero-guide {
+  display: none;
+}
+@media (min-width: 960px) {
+  .hero-guide {
+    position: absolute;
+    right: clamp(20px, 5vw, 84px);
+    top: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-decoration: none;
+    z-index: 2;
+    transition: transform .2s ease;
+  }
+  .hero-guide:hover { transform: translateY(-3px); }
+}
+.guide-arm {
+  transform-origin: 72px 68px;
+  animation: guide-point 1.3s ease-in-out infinite;
+}
+@keyframes guide-point {
+  0%, 100% { transform: rotate(0deg) translateX(0); }
+  50% { transform: rotate(-10deg) translateX(-4px); }
+}
+.guide-pin-ring {
+  fill: none;
+  stroke: #d95318;
+  stroke-width: 2.5;
+  transform-origin: center;
+  animation: guide-ring 1.5s ease-out infinite;
+}
+@keyframes guide-ring {
+  0% { transform: scale(0.7); opacity: 0.95; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+.hero-guide-badge {
+  margin-top: -10px;
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  background: var(--clay);
+  color: #fff;
+  font-size: .8rem;
+  font-weight: 700;
+  padding: .28rem .75rem;
+  border-radius: 999px;
+  box-shadow: 0 6px 16px rgba(217, 83, 24, 0.32);
+  white-space: nowrap;
+}
+.hero-guide-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fde4a6;
+  animation: guide-blink 1s ease-in-out infinite;
+}
+@keyframes guide-blink {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.75); }
+}
 @media (max-width: 860px) {
   .top { flex-wrap: wrap; padding: 8px 14px; }
   nav { flex-wrap: wrap; gap: .35rem .75rem; font-size: .88rem; }
