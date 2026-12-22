@@ -429,7 +429,7 @@ body { overflow-x: clip; }
 .hero-banner-content .actions { justify-content: center; }
 
 /* Bento Showcase */
-.bento-grid { display: grid; gap: 1.15rem; margin-top: 1.5rem; }
+.bento-grid { display: grid; gap: 1.15rem; margin-top: 1.5rem; scroll-margin-top: 5rem; }
 @media (min-width: 760px) { .bento-grid { grid-template-columns: 1fr 1.15fr; align-items: stretch; } }
 .bento-tall {
   position: relative;
