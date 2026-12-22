@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import { useLang } from "./LanguageContext";
 
 const SECTIONS = [
-  { id: "kitchen", en: "Highlights", ml: "പ്രത്യേകതകൾ" },
   { id: "gallery", en: "Gallery", ml: "ചിത്രങ്ങൾ" },
+  { id: "kitchen", en: "Highlights", ml: "പ്രത്യേകതകൾ" },
   { id: "menu", en: "Menu & Rates", ml: "മെനുവും നിരക്കുകളും" },
   { id: "story", en: "Story", ml: "ചരിത്രം" },
   { id: "find-us", en: "Find us", ml: "വിലാസം" },
