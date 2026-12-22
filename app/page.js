@@ -266,6 +266,24 @@ export default async function Home() {
             </div>
           </div>
         </div>
+
+        <figure className="highlight-view-card">
+          <div className="highlight-view-frame">
+            <img
+              src="/images/rocky-hill-view.jpg"
+              alt="Scenic rocky hill view beside Dhe... Toddy Family Restaurant"
+              loading="lazy"
+            />
+          </div>
+          <figcaption className="highlight-view-caption">
+            <strong>
+              <LangText en="Scenic Hill & Countryside View" ml="പ്രകൃതിരമണീയമായ പാറക്കെട്ടുകളും പച്ചപ്പും" />
+            </strong>
+            <span>
+              Enjoy fresh nadan food beside the breezy rocky hills and greenery of Thalavattampara, Palakkad.
+            </span>
+          </figcaption>
+        </figure>
       </section>
 
       <section id="menu" className="section">
