@@ -53,7 +53,11 @@ export default async function Home() {
 
   const availableCount = menu.filter((i) => i.available).length;
   const phone = s.phone.replace(/[^\d+]/g, "");
+  const telHref = phone ? `tel:${phone.length === 10 ? `+91${phone}` : phone}` : "";
   const whatsapp = s.whatsapp.replace(/\D/g, "");
+  const waHref = whatsapp
+    ? `https://wa.me/${whatsapp.length === 10 ? "91" : ""}${whatsapp}?text=${encodeURIComponent(`Hi ${s.name}, I would like to inquire about today's menu and seating.`)}`
+    : "";
   const heroBg = s.hero_image || "/images/shop-entrance.jpg";
   const g0 = gallery[0] || {
     title: s.name,
@@ -112,6 +116,16 @@ export default async function Home() {
           <p className="actions">
             <a className="button" href="#menu"><LangText en="Explore Menu & Rates" ml="മെനുവും നിരക്കുകളും" /></a>
             <a className="button ghost" href="#find-us"><LangText en="Find the Shop" ml="വിലാസം കാണുക" /></a>
+            {telHref && (
+              <a className="button ghost" href={telHref}>
+                📞 <LangText en={`Call ${s.phone}`} ml={`വിളിക്കുക ${s.phone}`} />
+              </a>
+            )}
+            {waHref && (
+              <a className="button ghost" href={waHref} target="_blank" rel="noreferrer">
+                💬 <LangText en="WhatsApp" ml="വാട്ട്സ്ആപ്പ്" />
+              </a>
+            )}
           </p>
           {s.location_confirmed && (
             <a
@@ -389,9 +403,18 @@ export default async function Home() {
           </article>
           <article className="card accent-leaf">
             <h3>Contact</h3>
-            {phone && <p><a href={`tel:${phone}`}>Call {s.phone}</a></p>}
-            {whatsapp && <p><a href={`https://wa.me/${whatsapp.length === 10 ? "91" : ""}${whatsapp}`}>WhatsApp us</a></p>}
-            {!phone && !whatsapp && <p>Phone number coming soon.</p>}
+            {(telHref || waHref) ? (
+              <div className="row" style={{ marginTop: ".5rem" }}>
+                {telHref && <a className="button" href={telHref}>📞 Call {s.phone}</a>}
+                {waHref && (
+                  <a className="button ghost" href={waHref} target="_blank" rel="noreferrer">
+                    💬 WhatsApp us
+                  </a>
+                )}
+              </div>
+            ) : (
+              <p>Phone number coming soon.</p>
+            )}
           </article>
         </div>
 
