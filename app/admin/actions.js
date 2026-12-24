@@ -84,15 +84,9 @@ export async function logout() {
 
 export async function requestPasswordReset(form) {
   const email = emailOf(form);
-  const recoveryKey = String(form.get("recovery_key") ?? "");
-  const expectedKey = process.env.ADMIN_PASSWORD;
-  if (expectedKey && recoveryKey !== expectedKey) {
-    redirect("/admin?mode=forgot&message=bad_recovery");
-  }
-
   const [user] = await query("select id from users where email = $1", [email]);
   if (!user) {
-    redirect("/admin?mode=forgot&message=bad_recovery");
+    redirect("/admin?mode=forgot&message=reset_sent");
   }
 
   const { token, tokenHash } = createResetToken();

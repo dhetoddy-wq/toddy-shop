@@ -118,9 +118,8 @@ export default async function Admin({ searchParams }) {
         {mode === "forgot" && (
           <form action={requestPasswordReset}>
             <h1>Forgot password</h1>
-            <p>Enter your registered email and your ADMIN_PASSWORD recovery key from Vercel / .env.local to reset your password.</p>
+            <p>Enter your registered email address to reset your password.</p>
             <Field label="Email" name="email" type="email" placeholder="owner@example.com" required />
-            <Field label="Recovery key (ADMIN_PASSWORD)" name="recovery_key" type="password" placeholder="Your ADMIN_PASSWORD" required />
             <button className="button">Continue to reset password</button>
           </form>
         )}
