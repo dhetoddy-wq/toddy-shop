@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import {
   createResetToken,
@@ -45,10 +46,6 @@ export async function login(form) {
 }
 
 export async function register(form) {
-  const [{ count }] = await query("select count(*)::int as count from users");
-  if (count > 0 && !(await isAdmin())) {
-    redirect("/admin?mode=login&message=registration_closed");
-  }
   const name = text(form, "name", 80);
   const email = emailOf(form);
   const password = String(form.get("password") ?? "");
@@ -64,11 +61,20 @@ export async function register(form) {
     redirect("/admin?mode=register&message=mismatch");
   }
 
+  const [{ count }] = await query("select count(*)::int as count from users");
+  if (count > 0 && !(await isAdmin())) {
+    const [allowed] = await query("select id from allowed_admin_emails where email = $1", [email]);
+    if (!allowed) {
+      redirect("/admin?mode=register&message=not_authorized");
+    }
+  }
+
   const [existing] = await query("select id from users where email = $1", [email]);
   if (existing) {
     redirect("/admin?mode=register&message=email_taken");
   }
 
+  await query("insert into allowed_admin_emails (email) values ($1) on conflict (email) do nothing", [email]);
   const [created] = await query(
     "insert into users (name, email, password_hash) values ($1, $2, $3) returning id",
     [name, email, hashPassword(password)]
@@ -84,7 +90,7 @@ export async function logout() {
 
 export async function requestPasswordReset(form) {
   const email = emailOf(form);
-  const [user] = await query("select id from users where email = $1", [email]);
+  const [user] = await query("select id, name from users where email = $1", [email]);
   if (!user) {
     redirect("/admin?mode=forgot&message=reset_sent");
   }
@@ -96,7 +102,59 @@ export async function requestPasswordReset(form) {
     [user.id, tokenHash, expiresAt]
   );
 
-  redirect(`/admin?mode=reset&token=${encodeURIComponent(token)}`);
+  const hdrs = await headers();
+  const host = hdrs.get("x-forwarded-host") || hdrs.get("host") || "localhost:3000";
+  const proto = hdrs.get("x-forwarded-proto") || (host.startsWith("localhost") ? "http" : "https");
+  const resetUrl = `${proto}://${host}/admin?mode=reset&token=${encodeURIComponent(token)}`;
+
+  const resendKey = process.env.RESEND_API_KEY?.trim();
+  if (!resendKey) {
+    console.log(`[Password reset] Link for ${email}: ${resetUrl}`);
+    redirect("/admin?mode=forgot&message=email_not_configured");
+  }
+
+  const from = process.env.RESEND_FROM?.trim() || "Dhe Toddy Admin <onboarding@resend.dev>";
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${resendKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from,
+      to: [email],
+      subject: "Reset your Admin Password",
+      html: `<p>Hi ${user.name || "Owner"},</p><p>Click the link below to reset your admin password (expires in 30 minutes):</p><p><a href="${resetUrl}">${resetUrl}</a></p><p>If you did not request this, you can ignore this email.</p>`,
+    }),
+  });
+
+  if (!res.ok) {
+    console.error("[Password reset] Resend error:", res.status, await res.text());
+    redirect("/admin?mode=forgot&message=email_failed");
+  }
+
+  redirect("/admin?mode=forgot&message=reset_sent");
+}
+
+export async function addAllowedAdminEmail(form) {
+  await requireAdmin();
+  const email = emailOf(form);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    redirect("/admin?tab=account&message=bad_email");
+  }
+  await query("insert into allowed_admin_emails (email) values ($1) on conflict (email) do nothing", [email]);
+  redirect("/admin?tab=account&message=admin_email_added");
+}
+
+export async function removeAllowedAdminEmail(form) {
+  const user = await currentUser();
+  if (!user) redirect("/admin");
+  const email = emailOf(form);
+  if (email === user.email.toLowerCase()) {
+    redirect("/admin?tab=account&message=cannot_remove_self");
+  }
+  await query("delete from allowed_admin_emails where email = $1", [email]);
+  redirect("/admin?tab=account&message=admin_email_removed");
 }
 
 export async function changePassword(form) {

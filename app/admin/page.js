@@ -7,6 +7,7 @@ import { currentUser, sessionSecret } from "@/lib/auth";
 import { getGallery, getMenu, getReviews, getSettings, query } from "@/lib/db";
 import { DAYS } from "@/lib/hours";
 import {
+  addAllowedAdminEmail,
   addGalleryItem,
   addItem,
   addReview,
@@ -17,6 +18,7 @@ import {
   login,
   logout,
   register,
+  removeAllowedAdminEmail,
   requestPasswordReset,
   resetPassword,
   saveDetails,
@@ -37,9 +39,13 @@ const MESSAGES = {
   short_password: "Password must be at least 6 characters.",
   mismatch: "Passwords do not match.",
   email_taken: "An account with that email already exists.",
-  registration_closed: "Registration is closed because an owner account already exists. Please log in.",
-  reset_sent: "If an account exists for that email, a password reset link has been generated.",
-  bad_recovery: "Email or recovery key (ADMIN_PASSWORD) is incorrect.",
+  not_authorized: "This email is not authorized to register. Ask an existing admin to add it under Password & Account.",
+  reset_sent: "If an account exists for that email, a password reset link has been sent to your inbox.",
+  email_not_configured: "Email sending is not configured yet (set RESEND_API_KEY in Vercel / .env.local).",
+  email_failed: "Could not send the reset email right now. Check RESEND_API_KEY and RESEND_FROM.",
+  admin_email_added: "Email added to the admin allowlist. They can now register at /admin?mode=register.",
+  admin_email_removed: "Email removed from the admin allowlist.",
+  cannot_remove_self: "You cannot remove your own currently signed-in email.",
   wrong_current: "Your current password is incorrect.",
   password_updated: "Password updated successfully.",
   invalid_token: "That reset link is invalid or has expired. Please request a new one.",
@@ -73,54 +79,35 @@ export default async function Admin({ searchParams }) {
   const user = await currentUser();
 
   if (!user) {
-    const [{ count: userCount }] = await query("select count(*)::int as count from users");
-    const canRegister = userCount === 0;
     return (
       <div className="panel narrow">
         <div className="auth-tabs">
           <Link href="/admin?mode=login" className={mode === "login" ? "active" : ""}>Log in</Link>
-          {canRegister && (
-            <Link href="/admin?mode=register" className={mode === "register" ? "active" : ""}>Register</Link>
-          )}
+          <Link href="/admin?mode=register" className={mode === "register" ? "active" : ""}>Register</Link>
           <Link href="/admin?mode=forgot" className={mode === "forgot" ? "active" : ""}>Forgot password</Link>
         </div>
 
         {message && <p className="notice" role="status">{message}</p>}
         {!sessionSecret() && <p className="notice">Set SESSION_SECRET or ADMIN_PASSWORD in .env.local and restart.</p>}
 
-        {params.token && mode === "forgot" && (
-          <p className="notice">
-            Reset link ready:{" "}
-            <Link href={`/admin?mode=reset&token=${encodeURIComponent(params.token)}`}>
-              Click here to reset your password
-            </Link>
-          </p>
-        )}
-
         {mode === "register" && (
-          canRegister ? (
-            <form action={register}>
-              <h1>Create owner account</h1>
-              <Field label="Full name" name="name" placeholder="Your name" required />
-              <Field label="Email" name="email" type="email" placeholder="owner@example.com" required />
-              <Field label="Password (min 6 characters)" name="password" type="password" minLength={6} required />
-              <Field label="Confirm password" name="confirm" type="password" minLength={6} required />
-              <button className="button">Register</button>
-            </form>
-          ) : (
-            <p className="notice">
-              Owner registration is locked because an account already exists.{" "}
-              <Link href="/admin?mode=login">Log in instead</Link>.
-            </p>
-          )
+          <form action={register}>
+            <h1>Register admin account</h1>
+            <p>Only emails added by an existing owner in Admin Access can register.</p>
+            <Field label="Full name" name="name" placeholder="Your name" required />
+            <Field label="Authorized email" name="email" type="email" placeholder="owner@example.com" required />
+            <Field label="Password (min 6 characters)" name="password" type="password" minLength={6} required />
+            <Field label="Confirm password" name="confirm" type="password" minLength={6} required />
+            <button className="button">Register</button>
+          </form>
         )}
 
         {mode === "forgot" && (
           <form action={requestPasswordReset}>
             <h1>Forgot password</h1>
-            <p>Enter your registered email address to reset your password.</p>
+            <p>Enter your registered email address and we&apos;ll send a reset link to your inbox.</p>
             <Field label="Email" name="email" type="email" placeholder="owner@example.com" required />
-            <button className="button">Continue to reset password</button>
+            <button className="button">Send reset link</button>
           </form>
         )}
 
@@ -155,11 +142,13 @@ export default async function Admin({ searchParams }) {
     );
   }
 
-  const [s, menu, gallery, reviews] = await Promise.all([
+  const [s, menu, gallery, reviews, allowedEmails, registeredUsers] = await Promise.all([
     getSettings(),
     getMenu(),
     getGallery(),
     getReviews(),
+    query("select id, email from allowed_admin_emails order by id asc"),
+    query("select id, name, email from users order by id asc"),
   ]);
   const categories = [...new Set([...DEFAULT_CATEGORIES, ...menu.map((i) => i.category)])];
   const activeCategories = [...new Set(menu.map((i) => i.category))];
@@ -469,14 +458,44 @@ export default async function Admin({ searchParams }) {
         )}
 
         {show("account") && (
-          <form action={changePassword} className="panel">
-            <h2>Change admin password</h2>
-            <p>Signed in as <strong>{user.email}</strong>. Update your login password below.</p>
-            <Field label="Current password" name="current_password" type="password" required />
-            <Field label="New password (min 6 characters)" name="new_password" type="password" minLength={6} required />
-            <Field label="Confirm new password" name="confirm" type="password" minLength={6} required />
-            <button className="button">Update password</button>
-          </form>
+          <>
+            <section className="panel">
+              <h2>Admin Accessible Emails ({allowedEmails.length})</h2>
+              <p>Add email addresses that are allowed to register for an admin account at <code>/admin?mode=register</code>.</p>
+              <form action={addAllowedAdminEmail} className="row" style={{ marginBottom: "1rem" }}>
+                <input name="email" type="email" placeholder="partner@example.com" required aria-label="Authorized admin email" />
+                <button className="button">Add admin email</button>
+              </form>
+              {allowedEmails.map((a) => (
+                <form action={removeAllowedAdminEmail} className="row item" key={a.id}>
+                  <input type="hidden" name="email" value={a.email} />
+                  <span>
+                    <strong>{a.email}</strong>
+                    {registeredUsers.some((u) => u.email.toLowerCase() === a.email.toLowerCase()) ? " · Registered" : " · Invited (not registered yet)"}
+                  </span>
+                  {a.email.toLowerCase() !== user.email.toLowerCase() && (
+                    <ConfirmDeleteButton formAction={removeAllowedAdminEmail} message={`Remove "${a.email}" from admin access?`} />
+                  )}
+                </form>
+              ))}
+              {registeredUsers
+                .filter((u) => !allowedEmails.some((a) => a.email.toLowerCase() === u.email.toLowerCase()))
+                .map((u) => (
+                  <div className="row item" key={u.id}>
+                    <span><strong>{u.email}</strong> · Registered ({u.name})</span>
+                  </div>
+                ))}
+            </section>
+
+            <form action={changePassword} className="panel">
+              <h2>Change admin password</h2>
+              <p>Signed in as <strong>{user.email}</strong>. Update your login password below.</p>
+              <Field label="Current password" name="current_password" type="password" required />
+              <Field label="New password (min 6 characters)" name="new_password" type="password" minLength={6} required />
+              <Field label="Confirm new password" name="confirm" type="password" minLength={6} required />
+              <button className="button">Update password</button>
+            </form>
+          </>
         )}
       </div>
     </div>

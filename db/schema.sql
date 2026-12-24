@@ -73,6 +73,12 @@ create table if not exists reviews (
 
 alter table reviews add column if not exists image_url text not null default '';
 
+create table if not exists allowed_admin_emails (
+  id serial primary key,
+  email text not null unique,
+  added_at timestamp default current_timestamp
+);
+
 -- Blocks Supabase's public API from these tables.
 -- The app connects directly to the database, so it still works.
 alter table settings enable row level security;
@@ -81,3 +87,4 @@ alter table users enable row level security;
 alter table password_resets enable row level security;
 alter table gallery_items enable row level security;
 alter table reviews enable row level security;
+alter table allowed_admin_emails enable row level security;
