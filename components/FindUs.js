@@ -57,7 +57,7 @@ export default function FindUs({ name, lat, lng, mapUrl = "" }) {
         <button className="button ghost" onClick={locate} disabled={busy}>How far am I?</button>
         <button className="button ghost" onClick={share}>Share location</button>
         <a
-          className="button ghost"
+          className="button btn-whatsapp"
           href={`https://wa.me/?text=${encodeURIComponent(`${name} ${shareHref}`)}`}
           target="_blank"
           rel="noreferrer"

@@ -117,13 +117,19 @@ export default async function Home() {
             <a className="button" href="#menu"><LangText en="Explore Menu & Rates" ml="മെനുവും നിരക്കുകളും" /></a>
             <a className="button ghost" href="#find-us"><LangText en="Find the Shop" ml="വിലാസം കാണുക" /></a>
             {telHref && (
-              <a className="button ghost" href={telHref}>
-                📞 <LangText en={`Call ${s.phone}`} ml={`വിളിക്കുക ${s.phone}`} />
+              <a className="button btn-call" href={telHref}>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                  <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z" />
+                </svg>
+                <LangText en={`Call ${s.phone}`} ml={`വിളിക്കുക ${s.phone}`} />
               </a>
             )}
             {waHref && (
-              <a className="button ghost" href={waHref} target="_blank" rel="noreferrer">
-                💬 <LangText en="WhatsApp" ml="വാട്ട്സ്ആപ്പ്" />
+              <a className="button btn-whatsapp" href={waHref} target="_blank" rel="noreferrer">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
+                  <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.07c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.13.1-1.82-.12-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.19-1.18-1.57-1.18-2.99 0-1.43.75-2.13 1.01-2.42.27-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2 .89 2.15.07.15.12.32.02.51-.1.19-.15.32-.29.49-.15.17-.3.38-.43.51-.14.14-.29.3-.13.59.17.29.75 1.24 1.61 2.01 1.11.99 2.04 1.3 2.33 1.44.29.15.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.15.26.1 1.69.8 1.98.94.29.15.48.22.55.34.07.12.07.7-.17 1.38z" />
+                </svg>
+                <LangText en="WhatsApp" ml="വാട്ട്സ്ആപ്പ്" />
               </a>
             )}
           </p>
@@ -405,10 +411,20 @@ export default async function Home() {
             <h3>Contact</h3>
             {(telHref || waHref) ? (
               <div className="row" style={{ marginTop: ".5rem" }}>
-                {telHref && <a className="button" href={telHref}>📞 Call {s.phone}</a>}
+                {telHref && (
+                  <a className="button btn-call" href={telHref}>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                      <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z" />
+                    </svg>
+                    Call {s.phone}
+                  </a>
+                )}
                 {waHref && (
-                  <a className="button ghost" href={waHref} target="_blank" rel="noreferrer">
-                    💬 WhatsApp us
+                  <a className="button btn-whatsapp" href={waHref} target="_blank" rel="noreferrer">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
+                      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.07c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.13.1-1.82-.12-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.19-1.18-1.57-1.18-2.99 0-1.43.75-2.13 1.01-2.42.27-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2 .89 2.15.07.15.12.32.02.51-.1.19-.15.32-.29.49-.15.17-.3.38-.43.51-.14.14-.29.3-.13.59.17.29.75 1.24 1.61 2.01 1.11.99 2.04 1.3 2.33 1.44.29.15.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.15.26.1 1.69.8 1.98.94.29.15.48.22.55.34.07.12.07.7-.17 1.38z" />
+                    </svg>
+                    WhatsApp us
                   </a>
                 )}
               </div>

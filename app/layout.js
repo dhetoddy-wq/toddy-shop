@@ -81,19 +81,23 @@ export default async function RootLayout({ children }) {
                 <ul className="footer-links">
                   {s.phone && (
                     <li>
-                      <a href={`tel:${s.phone.replace(/[^\d+]/g, "").replace(/^(\d{10})$/, "+91$1")}`}>
-                        📞 Call {s.phone}
+                      <a
+                        className="footer-call-link"
+                        href={`tel:${s.phone.replace(/[^\d+]/g, "").replace(/^(\d{10})$/, "+91$1")}`}
+                      >
+                        Call {s.phone}
                       </a>
                     </li>
                   )}
                   {s.whatsapp && (
                     <li>
                       <a
+                        className="footer-wa-link"
                         href={`https://wa.me/${s.whatsapp.replace(/\D/g, "").replace(/^(\d{10})$/, "91$1")}`}
                         target="_blank"
                         rel="noreferrer"
                       >
-                        💬 WhatsApp Us
+                        WhatsApp Us
                       </a>
                     </li>
                   )}
