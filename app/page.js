@@ -37,6 +37,12 @@ const DEFAULT_IMAGES = {
   "Chapathi": "/images/shop-porotta.jpg",
   "Nice Pathiri": "/images/shop-porotta.jpg",
   "Ayala (Mackerel)": "/images/shop-fish-clams.jpg",
+  "Meen Thalakari (Fish Head Curry)": "/images/menu-meen-thalakari.jpg",
+  "Nutter Pollichathu": "/images/menu-nutter-pollichathu.jpg",
+  "Meen Mutta (Fish Roe)": "/images/menu-meen-mutta.jpg",
+  "Manthal (Sole Fish)": "/images/menu-manthal.jpg",
+  "Chemballi (Red Snapper)": "/images/menu-chemballi.jpg",
+  "Kalanji (Sea Bass)": "/images/menu-kalanji.jpg",
 };
 
 export default async function Home() {
