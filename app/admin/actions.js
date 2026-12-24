@@ -107,33 +107,51 @@ export async function requestPasswordReset(form) {
   const proto = hdrs.get("x-forwarded-proto") || (host.startsWith("localhost") ? "http" : "https");
   const resetUrl = `${proto}://${host}/admin?mode=reset&token=${encodeURIComponent(token)}`;
 
+  const gmailUser = process.env.GMAIL_USER?.trim();
+  const gmailPass = process.env.GMAIL_APP_PASSWORD?.replace(/\s+/g, "");
   const resendKey = process.env.RESEND_API_KEY?.trim();
-  if (!resendKey) {
-    console.log(`[Password reset] Link for ${email}: ${resetUrl}`);
-    redirect("/admin?mode=forgot&message=email_not_configured");
+  const html = `<p>Hi ${user.name || "Owner"},</p><p>Click the link below to reset your admin password (expires in 30 minutes):</p><p><a href="${resetUrl}">${resetUrl}</a></p><p>If you did not request this, you can ignore this email.</p>`;
+
+  if (gmailUser && gmailPass) {
+    try {
+      const { default: nodemailer } = await import("nodemailer");
+      const transporter = nodemailer.createTransport({
+        service: "gmail",
+        auth: { user: gmailUser, pass: gmailPass },
+      });
+      await transporter.sendMail({
+        from: `Dhe Toddy Admin <${gmailUser}>`,
+        to: email,
+        subject: "Reset your Admin Password",
+        html,
+      });
+      redirect("/admin?mode=forgot&message=reset_sent");
+    } catch (err) {
+      if (err?.digest?.startsWith("NEXT_REDIRECT")) throw err;
+      console.error("[Password reset] Gmail error:", err);
+      redirect("/admin?mode=forgot&message=email_failed");
+    }
   }
 
-  const from = process.env.RESEND_FROM?.trim() || "Dhe Toddy Admin <onboarding@resend.dev>";
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${resendKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from,
-      to: [email],
-      subject: "Reset your Admin Password",
-      html: `<p>Hi ${user.name || "Owner"},</p><p>Click the link below to reset your admin password (expires in 30 minutes):</p><p><a href="${resetUrl}">${resetUrl}</a></p><p>If you did not request this, you can ignore this email.</p>`,
-    }),
-  });
-
-  if (!res.ok) {
-    console.error("[Password reset] Resend error:", res.status, await res.text());
-    redirect("/admin?mode=forgot&message=email_failed");
+  if (resendKey) {
+    const from = process.env.RESEND_FROM?.trim() || "Dhe Toddy Admin <onboarding@resend.dev>";
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${resendKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ from, to: [email], subject: "Reset your Admin Password", html }),
+    });
+    if (!res.ok) {
+      console.error("[Password reset] Resend error:", res.status, await res.text());
+      redirect("/admin?mode=forgot&message=email_failed");
+    }
+    redirect("/admin?mode=forgot&message=reset_sent");
   }
 
-  redirect("/admin?mode=forgot&message=reset_sent");
+  console.log(`[Password reset] Link for ${email}: ${resetUrl}`);
+  redirect("/admin?mode=forgot&message=email_not_configured");
 }
 
 export async function addAllowedAdminEmail(form) {

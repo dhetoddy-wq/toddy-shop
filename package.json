@@ -19,6 +19,7 @@
     "@fontsource/noto-sans-malayalam": "^5.3.1",
     "leaflet": "^1.9.4",
     "next": "^16.5.1",
+    "nodemailer": "^11.1.0",
     "postgres": "^4.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
