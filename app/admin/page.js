@@ -185,7 +185,7 @@ export default async function Admin({ searchParams }) {
           {navItems.map((item) => (
             <Link
               key={item.id}
-              href={`/admin?tab=${item.id}`}
+              href={`/admin?tab=${item.id}#admin-content`}
               className={`admin-nav-link${tab === item.id ? " active" : ""}`}
             >
               <span>{item.label}</span>
@@ -200,7 +200,7 @@ export default async function Admin({ searchParams }) {
         </div>
       </aside>
 
-      <div className="admin-main">
+      <div id="admin-content" className="admin-main">
         {message && <p className="notice" role="status">{message}</p>}
 
         <datalist id="menu-categories">
@@ -221,21 +221,21 @@ export default async function Admin({ searchParams }) {
                   {activeCategories.length} categories ·{" "}
                   {unavailableCount > 0 ? `${unavailableCount} unavailable today` : "All available today"}
                 </p>
-                <Link href="/admin?tab=menu">Manage menu →</Link>
+                <Link href="/admin?tab=menu#admin-content">Manage menu →</Link>
               </div>
 
               <div className="admin-stat-card">
                 <span className="admin-stat-label">Announcement Banner</span>
                 <strong>{s.announcement_active ? "Active" : "Hidden"}</strong>
                 <p>{s.announcement ? s.announcement : "No announcement text set"}</p>
-                <Link href="/admin?tab=details">Edit banner &amp; details →</Link>
+                <Link href="/admin?tab=details#admin-content">Edit banner &amp; details →</Link>
               </div>
 
               <div className="admin-stat-card">
                 <span className="admin-stat-label">Map &amp; Location</span>
                 <strong>{s.location_confirmed ? "Confirmed" : "Needs confirmation"}</strong>
                 <p>{s.address || "Address not set yet"}</p>
-                <Link href="/admin?tab=location">Update location →</Link>
+                <Link href="/admin?tab=location#admin-content">Update location →</Link>
               </div>
 
               <div className="admin-stat-card">
@@ -243,8 +243,8 @@ export default async function Admin({ searchParams }) {
                 <strong>{gallery.length} photos · {reviews.length} reviews</strong>
                 <p>Showcase photos and guest feedback shown on the home page.</p>
                 <div className="row">
-                  <Link href="/admin?tab=gallery">Gallery →</Link>
-                  <Link href="/admin?tab=reviews">Reviews →</Link>
+                  <Link href="/admin?tab=gallery#admin-content">Gallery →</Link>
+                  <Link href="/admin?tab=reviews#admin-content">Reviews →</Link>
                 </div>
               </div>
 
@@ -260,7 +260,7 @@ export default async function Admin({ searchParams }) {
                 <span className="admin-stat-label">Admin Access &amp; Password</span>
                 <strong>{allowedEmails.length} authorized {allowedEmails.length === 1 ? "email" : "emails"}</strong>
                 <p>Manage who can register as admin or update your password.</p>
-                <Link href="/admin?tab=account">Manage access &amp; password →</Link>
+                <Link href="/admin?tab=account#admin-content">Manage access &amp; password →</Link>
               </div>
             </div>
           </section>

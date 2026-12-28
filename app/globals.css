@@ -1082,7 +1082,7 @@ input, textarea, select {
 }
 .admin-sidebar-foot form { margin: 0; }
 .admin-sidebar-foot .button { font-size: .88rem; padding: .45rem .85rem; }
-.admin-main { display: grid; gap: 1.25rem; min-width: 0; }
+.admin-main { display: grid; gap: 1.25rem; min-width: 0; scroll-margin-top: 5.5rem; }
 .admin-main > .panel { margin-top: 0; }
 .admin-main > .notice { margin: 0; }
 .admin-overview-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-top: .75rem; }
