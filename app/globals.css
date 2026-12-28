@@ -511,6 +511,7 @@ body { overflow-x: clip; }
 .carousel-btn:hover { background: var(--clay); border-color: var(--clay); }
 .carousel-btn--prev { left: 12px; }
 .carousel-btn--next { right: 12px; }
+.carousel-counter { font-size: .88rem; font-weight: 700; color: var(--leaf); }
 
 /* Bento Showcase */
 .bento-grid { display: grid; gap: 1.15rem; margin-top: 1.5rem; }

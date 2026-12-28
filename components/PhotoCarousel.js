@@ -54,19 +54,25 @@ export default function PhotoCarousel({ images }) {
 
       {count > 1 && (
         <div className="review-controls">
-          <div className="review-dots" role="tablist" aria-label="Choose a photo">
-            {images.map((src, i) => (
-              <button
-                key={src}
-                type="button"
-                role="tab"
-                aria-selected={i === index}
-                aria-label={`Photo ${i + 1}`}
-                className={`review-dot${i === index ? " active" : ""}`}
-                onClick={() => setIndex(i)}
-              />
-            ))}
-          </div>
+          {count <= 12 ? (
+            <div className="review-dots" role="tablist" aria-label="Choose a photo">
+              {images.map((src, i) => (
+                <button
+                  key={src}
+                  type="button"
+                  role="tab"
+                  aria-selected={i === index}
+                  aria-label={`Photo ${i + 1}`}
+                  className={`review-dot${i === index ? " active" : ""}`}
+                  onClick={() => setIndex(i)}
+                />
+              ))}
+            </div>
+          ) : (
+            <span className="carousel-counter">
+              {index + 1} / {count}
+            </span>
+          )}
         </div>
       )}
     </section>
