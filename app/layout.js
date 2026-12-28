@@ -17,6 +17,7 @@ export async function generateMetadata() {
   const title = s.name_ml ? `${s.name} · ${s.name_ml}` : s.name;
   const description = `${s.tagline} Food menu, rates, timings and directions for ${s.name}.`;
   return {
+    metadataBase: new URL("https://www.dhetoddyfamilyrestaurant.com"),
     title,
     description,
     openGraph: {
