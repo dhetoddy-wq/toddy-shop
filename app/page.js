@@ -1,9 +1,12 @@
+import { readdir } from "node:fs/promises";
+import path from "node:path";
 import FindUs from "@/components/FindUs";
 import InquiryBuilder from "@/components/InquiryBuilder";
 import { LangText } from "@/components/LanguageContext";
 import LocationGuideSvg from "@/components/LocationGuideSvg";
 import MenuExplorer from "@/components/MenuExplorer";
 import OpenBadge from "@/components/OpenBadge";
+import PhotoCarousel from "@/components/PhotoCarousel";
 import PrintRatesButton from "@/components/PrintRatesButton";
 import ReviewCarousel from "@/components/ReviewCarousel";
 import ShapedGallery from "@/components/ShapedGallery";
@@ -46,12 +49,17 @@ const DEFAULT_IMAGES = {
 };
 
 export default async function Home() {
-  const [s, rawMenu, gallery, reviews] = await Promise.all([
+  const [s, rawMenu, gallery, reviews, carouselFiles] = await Promise.all([
     getSettings(),
     getMenu(),
     getGallery(),
     getReviews(),
+    readdir(path.join(process.cwd(), "public", "carousel")).catch(() => []),
   ]);
+  const carouselImages = carouselFiles
+    .filter((f) => /\.(jpe?g|png|webp|gif|avif)$/i.test(f))
+    .sort()
+    .map((f) => `/carousel/${encodeURIComponent(f)}`);
   const menu = rawMenu.map((item) => ({
     ...item,
     image_url: item.image_url || DEFAULT_IMAGES[item.name] || "",
@@ -178,6 +186,8 @@ export default async function Home() {
           )}
         </div>
       </section>
+
+      <PhotoCarousel images={carouselImages} />
 
       <section id="gallery" className="bento-grid">
         <article className="bento-tall">

@@ -462,6 +462,56 @@ body { overflow-x: clip; }
 .hero-banner-content .hours { justify-content: center; }
 .hero-banner-content .actions { justify-content: center; max-width: 620px; }
 
+/* Photo Carousel */
+.photo-carousel { margin-top: 1.5rem; }
+.photo-carousel-viewport {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1.5px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  background: #101612;
+}
+.photo-carousel-track {
+  display: flex;
+  transition: transform .55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.photo-carousel-slide {
+  flex: 0 0 100%;
+  min-width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.photo-carousel-slide img {
+  width: 100%;
+  height: clamp(240px, 46vw, 460px);
+  object-fit: contain;
+  display: block;
+}
+.carousel-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  background: rgba(16, 22, 18, 0.6);
+  color: #fff;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.carousel-btn:hover { background: var(--clay); border-color: var(--clay); }
+.carousel-btn--prev { left: 12px; }
+.carousel-btn--next { right: 12px; }
+
 /* Bento Showcase */
 .bento-grid { display: grid; gap: 1.15rem; margin-top: 1.5rem; }
 @media (min-width: 760px) { .bento-grid { grid-template-columns: 1fr 1.15fr; align-items: stretch; } }
