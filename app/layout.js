@@ -20,9 +20,24 @@ export async function generateMetadata() {
     metadataBase: new URL("https://www.dhetoddyfamilyrestaurant.com"),
     title,
     description,
+    keywords: [
+      s.name,
+      "Dhe Toddy Family Restaurant",
+      "Toddy shop Thalavattampara",
+      "Toddy shop near NSS College",
+      "Kerala family restaurant Palakkad",
+      "Nadan food Palakkad",
+      "Ayalur Road restaurant",
+      "Karimeen Pollichathu Palakkad",
+      "Fresh coconut toddy Palakkad",
+    ],
+    alternates: { canonical: "/" },
+    robots: { index: true, follow: true },
     openGraph: {
       title,
       description,
+      url: "https://www.dhetoddyfamilyrestaurant.com",
+      siteName: s.name,
       type: "website",
       images: [{ url: "/images/shop-entrance.jpg", width: 1200, height: 630, alt: s.name }],
     },
@@ -37,16 +52,34 @@ export async function generateMetadata() {
 
 export default async function RootLayout({ children }) {
   const s = await getSettings();
+  const openDays = DAYS.filter((_, i) => i !== s.closed_day);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Restaurant",
     name: s.name,
     description: s.tagline,
+    url: "https://www.dhetoddyfamilyrestaurant.com",
     servesCuisine: "Kerala",
-    telephone: s.phone || undefined,
-    address: s.address ? { "@type": "PostalAddress", streetAddress: s.address, addressRegion: "Kerala", addressCountry: "IN" } : undefined,
+    priceRange: "₹₹",
+    telephone: s.phone ? `+91${s.phone.replace(/\D/g, "").slice(-10)}` : undefined,
+    address: s.address
+      ? {
+          "@type": "PostalAddress",
+          streetAddress: s.address,
+          addressLocality: "Thalavattampara, Palakkad",
+          addressRegion: "Kerala",
+          addressCountry: "IN",
+        }
+      : undefined,
     geo: s.location_confirmed ? { "@type": "GeoCoordinates", latitude: s.latitude, longitude: s.longitude } : undefined,
-    image: "/images/shop-entrance.jpg",
+    hasMap: s.location_confirmed ? mapLink(s) : undefined,
+    openingHoursSpecification: {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: openDays,
+      opens: s.open_time,
+      closes: s.close_time,
+    },
+    image: "https://www.dhetoddyfamilyrestaurant.com/images/shop-entrance.jpg",
   };
   return (
     <html lang="en" data-scroll-behavior="smooth">
