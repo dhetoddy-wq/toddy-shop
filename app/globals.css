@@ -466,26 +466,37 @@ body { overflow-x: clip; }
 .photo-carousel { margin-top: 1.5rem; }
 .photo-carousel-viewport {
   position: relative;
-  overflow: hidden;
   border-radius: 22px;
   border: 1.5px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
-  background: #101612;
+  background: var(--glass-sheen);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  padding: .85rem;
 }
-.photo-carousel-track {
+.photo-carousel-strip {
   display: flex;
-  transition: transform .55s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.photo-carousel-slide {
-  flex: 0 0 100%;
-  min-width: 100%;
-  display: flex;
+  gap: .85rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   align-items: center;
-  justify-content: center;
 }
-.photo-carousel-slide img {
-  width: 100%;
-  height: clamp(240px, 46vw, 460px);
+.photo-carousel-strip::-webkit-scrollbar { display: none; }
+.photo-carousel-card {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 6px 18px rgba(31, 38, 34, 0.1);
+  background: transparent;
+}
+.photo-carousel-card img {
+  height: clamp(240px, 38vw, 380px);
+  width: auto;
+  max-width: calc(100vw - 70px);
   object-fit: contain;
   display: block;
 }
