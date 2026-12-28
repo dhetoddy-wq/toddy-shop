@@ -389,6 +389,7 @@ footer.site-footer {
 .badge.shut { background: #6b6558; }
 
 .cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin-top: 1rem; }
+@media (min-width: 680px) { .find-us-cards { grid-template-columns: repeat(2, 1fr); } }
 .card, .panel {
   background: var(--glass-sheen);
   -webkit-backdrop-filter: var(--blur);

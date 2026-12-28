@@ -389,7 +389,7 @@ export default async function Home() {
         ) : (
           <p className="notice">The map pin has not been set yet. Owner: log in and set the shop&apos;s location.</p>
         )}
-        <div className="cards">
+        <div className="cards find-us-cards">
           <article className="card accent-clay">
             <h3>Address</h3>
             <p>{s.address}</p>
@@ -414,8 +414,9 @@ export default async function Home() {
           </article>
           <article className="card accent-leaf">
             <h3>Contact</h3>
+            <p>Tap to call or message us directly for today&apos;s catch or family seating.</p>
             {(telHref || waHref) ? (
-              <div className="row" style={{ marginTop: ".5rem" }}>
+              <div className="row" style={{ marginTop: ".65rem" }}>
                 {telHref && (
                   <a className="button btn-call" href={telHref}>
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
