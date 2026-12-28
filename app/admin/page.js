@@ -1,5 +1,6 @@
 import Link from "next/link";
 import AdminMenuSearch from "@/components/AdminMenuSearch";
+import AdminTabs from "@/components/AdminTabs";
 import ConfirmDeleteButton from "@/components/ConfirmDeleteButton";
 import ImageUploadField from "@/components/ImageUploadField";
 import LocationPicker from "@/components/LocationPicker";
@@ -157,7 +158,6 @@ export default async function Admin({ searchParams }) {
   const usingSupabaseStorage = Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
   const validTabs = ["overview", "menu", "gallery", "reviews", "location", "details", "account", "all"];
   const tab = validTabs.includes(params.tab) ? params.tab : "overview";
-  const show = (section) => tab === "all" || tab === section;
 
   const navItems = [
     { id: "overview", label: "Overview" },
@@ -170,341 +170,311 @@ export default async function Admin({ searchParams }) {
     { id: "all", label: "All Sections" },
   ];
 
-  return (
-    <div className="admin-shell">
-      <aside className="admin-sidebar" aria-label="Admin navigation">
-        <div className="admin-sidebar-head">
-          <h1>Admin Panel</h1>
-          <p className="admin-user">
-            <strong>{user.name}</strong>
-            <span>{user.email}</span>
-          </p>
+  const sections = {
+    overview: (
+      <section className="panel">
+        <div className="section-head">
+          <h2>Shop Overview</h2>
+          <span>Quick status &amp; shortcuts</span>
         </div>
+        <div className="admin-overview-grid">
+          <div className="admin-stat-card">
+            <span className="admin-stat-label">Menu &amp; Rates</span>
+            <strong>{menu.length} items</strong>
+            <p>
+              {activeCategories.length} categories ·{" "}
+              {unavailableCount > 0 ? `${unavailableCount} unavailable today` : "All available today"}
+            </p>
+            <Link href="/admin?tab=menu#admin-content">Manage menu →</Link>
+          </div>
 
-        <nav className="admin-nav">
-          {navItems.map((item) => (
-            <Link
-              key={item.id}
-              href={`/admin?tab=${item.id}#admin-content`}
-              className={`admin-nav-link${tab === item.id ? " active" : ""}`}
-            >
-              <span>{item.label}</span>
-              {item.count !== undefined && <span className="admin-badge">{item.count}</span>}
-            </Link>
-          ))}
-        </nav>
+          <div className="admin-stat-card">
+            <span className="admin-stat-label">Announcement Banner</span>
+            <strong>{s.announcement_active ? "Active" : "Hidden"}</strong>
+            <p>{s.announcement ? s.announcement : "No announcement text set"}</p>
+            <Link href="/admin?tab=details#admin-content">Edit banner &amp; details →</Link>
+          </div>
 
-        <div className="admin-sidebar-foot">
-          <Link href="/" className="button ghost">View live site</Link>
-          <form action={logout}><button className="button ghost">Log out</button></form>
+          <div className="admin-stat-card">
+            <span className="admin-stat-label">Map &amp; Location</span>
+            <strong>{s.location_confirmed ? "Confirmed" : "Needs confirmation"}</strong>
+            <p>{s.address || "Address not set yet"}</p>
+            <Link href="/admin?tab=location#admin-content">Update location →</Link>
+          </div>
+
+          <div className="admin-stat-card">
+            <span className="admin-stat-label">Gallery &amp; Reviews</span>
+            <strong>{gallery.length} photos · {reviews.length} reviews</strong>
+            <p>Showcase photos and guest feedback shown on the home page.</p>
+            <div className="row">
+              <Link href="/admin?tab=gallery#admin-content">Gallery →</Link>
+              <Link href="/admin?tab=reviews#admin-content">Reviews →</Link>
+            </div>
+          </div>
+
+          <div className="admin-stat-card">
+            <span className="admin-stat-label">Database &amp; Uploads</span>
+            <strong>{usingSupabaseDb ? "Supabase Postgres" : "Local PGlite"}</strong>
+            <p>
+              Image uploads: {usingSupabaseStorage ? "Supabase Storage (cloud)" : "Local disk (/uploads)"}
+            </p>
+          </div>
+
+          <div className="admin-stat-card">
+            <span className="admin-stat-label">Admin Access &amp; Password</span>
+            <strong>{allowedEmails.length} authorized {allowedEmails.length === 1 ? "email" : "emails"}</strong>
+            <p>Manage who can register as admin or update your password.</p>
+            <Link href="/admin?tab=account#admin-content">Manage access &amp; password →</Link>
+          </div>
         </div>
-      </aside>
-
-      <div id="admin-content" className="admin-main">
-        {message && <p className="notice" role="status">{message}</p>}
-
+      </section>
+    ),
+    menu: (
+      <>
         <datalist id="menu-categories">
           {categories.map((c) => <option key={c} value={c} />)}
         </datalist>
+        <form action={addItem} className="panel">
+          <input type="hidden" name="tab" value="menu" />
+          <h2>Add food or toddy item</h2>
+          <div className="admin-grid">
+            <Field label="Item name" name="name" placeholder="e.g. Karimeen pollichathu or Fresh Coconut Toddy (1L)" required />
+            <Field label="Name in Malayalam" name="name_ml" placeholder="e.g. കരിമീൻ പൊള്ളിച്ചത് or തെങ്ങിൻ കള്ള്" />
+            <Field label="Category" name="category" list="menu-categories" placeholder="Toddy / കള്ള് or Fish & seafood" required />
+            <Field label="Rate (₹)" name="price" type="number" min="0" placeholder="e.g. 140" />
+          </div>
+          <Field label="Description" name="description" placeholder="Short note about the dish, portion, or tap" />
+          <ImageUploadField label="Photo URL or upload" name="image_url" />
+          <div className="row">
+            <label className="check"><input type="checkbox" name="available" defaultChecked /> Available today</label>
+            <button className="button">Add item</button>
+          </div>
+        </form>
 
-        {show("overview") && (
-          <section className="panel">
-            <div className="section-head">
-              <h2>Shop Overview</h2>
-              <span>Quick status &amp; shortcuts</span>
-            </div>
-            <div className="admin-overview-grid">
-              <div className="admin-stat-card">
-                <span className="admin-stat-label">Menu &amp; Rates</span>
-                <strong>{menu.length} items</strong>
-                <p>
-                  {activeCategories.length} categories ·{" "}
-                  {unavailableCount > 0 ? `${unavailableCount} unavailable today` : "All available today"}
-                </p>
-                <Link href="/admin?tab=menu#admin-content">Manage menu →</Link>
-              </div>
-
-              <div className="admin-stat-card">
-                <span className="admin-stat-label">Announcement Banner</span>
-                <strong>{s.announcement_active ? "Active" : "Hidden"}</strong>
-                <p>{s.announcement ? s.announcement : "No announcement text set"}</p>
-                <Link href="/admin?tab=details#admin-content">Edit banner &amp; details →</Link>
-              </div>
-
-              <div className="admin-stat-card">
-                <span className="admin-stat-label">Map &amp; Location</span>
-                <strong>{s.location_confirmed ? "Confirmed" : "Needs confirmation"}</strong>
-                <p>{s.address || "Address not set yet"}</p>
-                <Link href="/admin?tab=location#admin-content">Update location →</Link>
-              </div>
-
-              <div className="admin-stat-card">
-                <span className="admin-stat-label">Gallery &amp; Reviews</span>
-                <strong>{gallery.length} photos · {reviews.length} reviews</strong>
-                <p>Showcase photos and guest feedback shown on the home page.</p>
-                <div className="row">
-                  <Link href="/admin?tab=gallery#admin-content">Gallery →</Link>
-                  <Link href="/admin?tab=reviews#admin-content">Reviews →</Link>
-                </div>
-              </div>
-
-              <div className="admin-stat-card">
-                <span className="admin-stat-label">Database &amp; Uploads</span>
-                <strong>{usingSupabaseDb ? "Supabase Postgres" : "Local PGlite"}</strong>
-                <p>
-                  Image uploads: {usingSupabaseStorage ? "Supabase Storage (cloud)" : "Local disk (/uploads)"}
-                </p>
-              </div>
-
-              <div className="admin-stat-card">
-                <span className="admin-stat-label">Admin Access &amp; Password</span>
-                <strong>{allowedEmails.length} authorized {allowedEmails.length === 1 ? "email" : "emails"}</strong>
-                <p>Manage who can register as admin or update your password.</p>
-                <Link href="/admin?tab=account#admin-content">Manage access &amp; password →</Link>
-              </div>
-            </div>
-          </section>
-        )}
-
-        {show("menu") && (
-          <>
-            <form action={addItem} className="panel">
-              <input type="hidden" name="tab" value={tab} />
-              <h2>Add food or toddy item</h2>
-              <div className="admin-grid">
-                <Field label="Item name" name="name" placeholder="e.g. Karimeen pollichathu or Fresh Coconut Toddy (1L)" required />
-                <Field label="Name in Malayalam" name="name_ml" placeholder="e.g. കരിമീൻ പൊള്ളിച്ചത് or തെങ്ങിൻ കള്ള്" />
-                <Field label="Category" name="category" list="menu-categories" placeholder="Toddy / കള്ള് or Fish & seafood" required />
-                <Field label="Rate (₹)" name="price" type="number" min="0" placeholder="e.g. 140" />
-              </div>
-              <Field label="Description" name="description" placeholder="Short note about the dish, portion, or tap" />
-              <ImageUploadField label="Photo URL or upload" name="image_url" />
-              <div className="row">
-                <label className="check"><input type="checkbox" name="available" defaultChecked /> Available today</label>
-                <button className="button">Add item</button>
-              </div>
-            </form>
-
-            <section className="panel">
-              <div className="section-head">
-                <h2>Menu &amp; rates ({menu.length} items)</h2>
-                <span>Edit any field and click Save</span>
-              </div>
-              <AdminMenuSearch categories={activeCategories} />
-              {!menu.length && <p>No items yet. Add your first food or toddy item above.</p>}
-              {activeCategories.map((category) => (
-                <div key={category} className="admin-cat" data-cat={category}>
-                  <h3>{category}</h3>
-                  {menu.filter((i) => i.category === category).map((i) => (
-                    <form
-                      action={updateItem}
-                      className="admin-item"
-                      data-search={`${i.name} ${i.name_ml || ""} ${i.description || ""} ${i.category}`}
-                      data-available={String(Boolean(i.available))}
-                      key={`${i.id}-${i.category}-${i.name}-${i.name_ml}-${i.description}-${i.price}-${i.available}-${i.image_url}`}
-                    >
-                      <input type="hidden" name="id" value={i.id} />
-                      <input type="hidden" name="tab" value={tab} />
-                      <div className="admin-grid">
-                        <label>
-                          Name
-                          <input name="name" defaultValue={i.name} required />
-                        </label>
-                        <label>
-                          Malayalam
-                          <input name="name_ml" defaultValue={i.name_ml} />
-                        </label>
-                        <label>
-                          Category
-                          <input name="category" list="menu-categories" defaultValue={i.category} required />
-                        </label>
-                        <label>
-                          Rate (₹)
-                          <input name="price" type="number" min="0" defaultValue={i.price ?? ""} placeholder="Optional" />
-                        </label>
-                      </div>
-                      <label>
-                        Description
-                        <input name="description" defaultValue={i.description} />
-                      </label>
-                      <ImageUploadField label="Photo URL or upload" name="image_url" defaultValue={i.image_url} />
-                      <div className="row">
-                        <label className="check"><input type="checkbox" name="available" defaultChecked={i.available} /> Available</label>
-                        <button className="button">Save</button>
-                        <ConfirmDeleteButton formAction={deleteItem} message={`Delete "${i.name}" from the menu?`} />
-                      </div>
-                    </form>
-                  ))}
-                </div>
-              ))}
-            </section>
-          </>
-        )}
-
-        {show("gallery") && (
-          <section className="panel">
-            <h2>Gallery photos ({gallery.length})</h2>
-            <form action={addGalleryItem} className="admin-item">
-              <input type="hidden" name="tab" value={tab} />
-              <div className="admin-grid">
-                <Field label="Title" name="title" placeholder="e.g. Backwater Dining" required />
-                <Field label="Caption" name="caption" placeholder="Short description of the photo" />
-              </div>
-              <ImageUploadField label="Photo URL or upload" name="image_url" required />
-              <button className="button">Add gallery photo</button>
-            </form>
-            {gallery.map((g) => (
-              <form action={updateGalleryItem} className="admin-item" key={`${g.id}-${g.title}-${g.caption}-${g.image_url}`}>
-                <input type="hidden" name="id" value={g.id} />
-                <input type="hidden" name="tab" value={tab} />
-                <div className="admin-grid">
-                  <label>Title<input name="title" defaultValue={g.title} required /></label>
-                  <label>Caption<input name="caption" defaultValue={g.caption} /></label>
-                </div>
-                <ImageUploadField label="Photo URL or upload" name="image_url" defaultValue={g.image_url} required />
-                <div className="row">
-                  <button className="button">Save</button>
-                  <ConfirmDeleteButton formAction={deleteGalleryItem} message={`Delete gallery photo "${g.title}"?`} />
-                </div>
-              </form>
-            ))}
-          </section>
-        )}
-
-        {show("reviews") && (
-          <section className="panel">
-            <h2>Guest reviews ({reviews.length})</h2>
-            <form action={addReview} className="admin-item">
-              <input type="hidden" name="tab" value={tab} />
-              <div className="admin-grid">
-                <Field label="Guest name & place" name="author" placeholder="e.g. Rajesh & Family, Kochi" required />
-                <label>
-                  Rating
-                  <select name="rating" defaultValue={5}>
-                    <option value={5}>5 ★</option>
-                    <option value={4}>4 ★</option>
-                    <option value={3}>3 ★</option>
-                  </select>
-                </label>
-              </div>
-              <Field label="Quote" name="quote" placeholder="What they loved about the food or seating" required />
-              <ImageUploadField label="Reviewer / dish photo (optional)" name="image_url" />
-              <button className="button">Add review</button>
-            </form>
-            {reviews.map((r) => (
-              <form action={updateReview} className="admin-item" key={`${r.id}-${r.author}-${r.rating}-${r.quote}-${r.image_url || ""}`}>
-                <input type="hidden" name="id" value={r.id} />
-                <input type="hidden" name="tab" value={tab} />
-                <div className="admin-grid">
+        <section className="panel">
+          <div className="section-head">
+            <h2>Menu &amp; rates ({menu.length} items)</h2>
+            <span>Edit any field and click Save</span>
+          </div>
+          <AdminMenuSearch categories={activeCategories} />
+          {!menu.length && <p>No items yet. Add your first food or toddy item above.</p>}
+          {activeCategories.map((category) => (
+            <div key={category} className="admin-cat" data-cat={category}>
+              <h3>{category}</h3>
+              {menu.filter((i) => i.category === category).map((i) => (
+                <form
+                  action={updateItem}
+                  className="admin-item"
+                  data-search={`${i.name} ${i.name_ml || ""} ${i.description || ""} ${i.category}`}
+                  data-available={String(Boolean(i.available))}
+                  key={`${i.id}-${i.category}-${i.name}-${i.name_ml}-${i.description}-${i.price}-${i.available}-${i.image_url}`}
+                >
+                  <input type="hidden" name="id" value={i.id} />
+                  <input type="hidden" name="tab" value="menu" />
+                  <div className="admin-grid">
+                    <label>
+                      Name
+                      <input name="name" defaultValue={i.name} required />
+                    </label>
+                    <label>
+                      Malayalam
+                      <input name="name_ml" defaultValue={i.name_ml} />
+                    </label>
+                    <label>
+                      Category
+                      <input name="category" list="menu-categories" defaultValue={i.category} required />
+                    </label>
+                    <label>
+                      Rate (₹)
+                      <input name="price" type="number" min="0" defaultValue={i.price ?? ""} placeholder="Optional" />
+                    </label>
+                  </div>
                   <label>
-                    Guest name &amp; place
-                    <input name="author" defaultValue={r.author} required />
+                    Description
+                    <input name="description" defaultValue={i.description} />
                   </label>
-                  <label>
-                    Rating
-                    <select name="rating" defaultValue={r.rating}>
-                      <option value={5}>5 ★</option>
-                      <option value={4}>4 ★</option>
-                      <option value={3}>3 ★</option>
-                    </select>
-                  </label>
-                </div>
-                <label>
-                  Quote
-                  <input name="quote" defaultValue={r.quote} required />
-                </label>
-                <ImageUploadField label="Reviewer / dish photo (optional)" name="image_url" defaultValue={r.image_url || ""} />
-                <div className="row">
-                  <button className="button">Save</button>
-                  <ConfirmDeleteButton formAction={deleteReview} message={`Delete review by "${r.author}"?`} />
-                </div>
-              </form>
-            ))}
-          </section>
-        )}
-
-        {show("location") && (
-          <LocationPicker
-            lat={s.latitude}
-            lng={s.longitude}
-            address={s.address}
-            landmark={s.landmark}
-            directions={s.directions}
-            mapUrl={s.map_url}
-            action={saveLocation}
-          />
-        )}
-
-        {show("details") && (
-          <form action={saveDetails} className="panel">
-            <input type="hidden" name="tab" value={tab} />
-            <h2>Shop details &amp; announcement</h2>
-            <Field label="Today's announcement banner (shown at top when enabled)" name="announcement" value={s.announcement} placeholder="e.g. Fresh Karimeen & Crab arrived today!" />
-            <label className="check" style={{ marginBottom: "1rem" }}>
-              <input type="checkbox" name="announcement_active" defaultChecked={s.announcement_active} />
-              Show announcement banner on home page
-            </label>
-            <Field label="Shop name" name="name" value={s.name} required />
-            <Field label="Name in Malayalam" name="name_ml" value={s.name_ml} />
-            <Field label="One-line description" name="tagline" value={s.tagline} />
-            <ImageUploadField label="Hero photo (optional, replaces illustration)" name="hero_image" defaultValue={s.hero_image} />
-            <Field label="Our story" name="story" value={s.story} area />
-            <Field label="Phone" name="phone" value={s.phone} type="tel" />
-            <Field label="WhatsApp number" name="whatsapp" value={s.whatsapp} type="tel" />
-            <Field label="Opens at" name="open_time" value={s.open_time} type="time" required />
-            <Field label="Closes at" name="close_time" value={s.close_time} type="time" required />
-            <label>
-              Weekly holiday
-              <select name="closed_day" defaultValue={s.closed_day}>
-                <option value={-1}>None</option>
-                {DAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}
-              </select>
-            </label>
-            <button className="button">Save details</button>
-          </form>
-        )}
-
-        {show("account") && (
-          <>
-            <section className="panel">
-              <h2>Admin Accessible Emails ({allowedEmails.length})</h2>
-              <p>Add email addresses that are allowed to register for an admin account at <code>/admin?mode=register</code>.</p>
-              <form action={addAllowedAdminEmail} className="row" style={{ marginBottom: "1rem" }}>
-                <input name="email" type="email" placeholder="partner@example.com" required aria-label="Authorized admin email" />
-                <button className="button">Add admin email</button>
-              </form>
-              {allowedEmails.map((a) => (
-                <form action={removeAllowedAdminEmail} className="row item" key={a.id}>
-                  <input type="hidden" name="email" value={a.email} />
-                  <span>
-                    <strong>{a.email}</strong>
-                    {registeredUsers.some((u) => u.email.toLowerCase() === a.email.toLowerCase()) ? " · Registered" : " · Invited (not registered yet)"}
-                  </span>
-                  {a.email.toLowerCase() !== user.email.toLowerCase() && (
-                    <ConfirmDeleteButton formAction={removeAllowedAdminEmail} message={`Remove "${a.email}" from admin access?`} />
-                  )}
+                  <ImageUploadField label="Photo URL or upload" name="image_url" defaultValue={i.image_url} />
+                  <div className="row">
+                    <label className="check"><input type="checkbox" name="available" defaultChecked={i.available} /> Available</label>
+                    <button className="button">Save</button>
+                    <ConfirmDeleteButton formAction={deleteItem} message={`Delete "${i.name}" from the menu?`} />
+                  </div>
                 </form>
               ))}
-              {registeredUsers
-                .filter((u) => !allowedEmails.some((a) => a.email.toLowerCase() === u.email.toLowerCase()))
-                .map((u) => (
-                  <div className="row item" key={u.id}>
-                    <span><strong>{u.email}</strong> · Registered ({u.name})</span>
-                  </div>
-                ))}
-            </section>
-
-            <form action={changePassword} className="panel">
-              <h2>Change admin password</h2>
-              <p>Signed in as <strong>{user.email}</strong>. Update your login password below.</p>
-              <Field label="Current password" name="current_password" type="password" required />
-              <Field label="New password (min 6 characters)" name="new_password" type="password" minLength={6} required />
-              <Field label="Confirm new password" name="confirm" type="password" minLength={6} required />
-              <button className="button">Update password</button>
+            </div>
+          ))}
+        </section>
+      </>
+    ),
+    gallery: (
+      <section className="panel">
+        <h2>Gallery photos ({gallery.length})</h2>
+        <form action={addGalleryItem} className="admin-item">
+          <input type="hidden" name="tab" value="gallery" />
+          <div className="admin-grid">
+            <Field label="Title" name="title" placeholder="e.g. Backwater Dining" required />
+            <Field label="Caption" name="caption" placeholder="Short description of the photo" />
+          </div>
+          <ImageUploadField label="Photo URL or upload" name="image_url" required />
+          <button className="button">Add gallery photo</button>
+        </form>
+        {gallery.map((g) => (
+          <form action={updateGalleryItem} className="admin-item" key={`${g.id}-${g.title}-${g.caption}-${g.image_url}`}>
+            <input type="hidden" name="id" value={g.id} />
+            <input type="hidden" name="tab" value="gallery" />
+            <div className="admin-grid">
+              <label>Title<input name="title" defaultValue={g.title} required /></label>
+              <label>Caption<input name="caption" defaultValue={g.caption} /></label>
+            </div>
+            <ImageUploadField label="Photo URL or upload" name="image_url" defaultValue={g.image_url} required />
+            <div className="row">
+              <button className="button">Save</button>
+              <ConfirmDeleteButton formAction={deleteGalleryItem} message={`Delete gallery photo "${g.title}"?`} />
+            </div>
+          </form>
+        ))}
+      </section>
+    ),
+    reviews: (
+      <section className="panel">
+        <h2>Guest reviews ({reviews.length})</h2>
+        <form action={addReview} className="admin-item">
+          <input type="hidden" name="tab" value="reviews" />
+          <div className="admin-grid">
+            <Field label="Guest name & place" name="author" placeholder="e.g. Rajesh & Family, Kochi" required />
+            <label>
+              Rating
+              <select name="rating" defaultValue={5}>
+                <option value={5}>5 ★</option>
+                <option value={4}>4 ★</option>
+                <option value={3}>3 ★</option>
+              </select>
+            </label>
+          </div>
+          <Field label="Quote" name="quote" placeholder="What they loved about the food or seating" required />
+          <ImageUploadField label="Reviewer / dish photo (optional)" name="image_url" />
+          <button className="button">Add review</button>
+        </form>
+        {reviews.map((r) => (
+          <form action={updateReview} className="admin-item" key={`${r.id}-${r.author}-${r.rating}-${r.quote}-${r.image_url || ""}`}>
+            <input type="hidden" name="id" value={r.id} />
+            <input type="hidden" name="tab" value="reviews" />
+            <div className="admin-grid">
+              <label>
+                Guest name &amp; place
+                <input name="author" defaultValue={r.author} required />
+              </label>
+              <label>
+                Rating
+                <select name="rating" defaultValue={r.rating}>
+                  <option value={5}>5 ★</option>
+                  <option value={4}>4 ★</option>
+                  <option value={3}>3 ★</option>
+                </select>
+              </label>
+            </div>
+            <label>
+              Quote
+              <input name="quote" defaultValue={r.quote} required />
+            </label>
+            <ImageUploadField label="Reviewer / dish photo (optional)" name="image_url" defaultValue={r.image_url || ""} />
+            <div className="row">
+              <button className="button">Save</button>
+              <ConfirmDeleteButton formAction={deleteReview} message={`Delete review by "${r.author}"?`} />
+            </div>
+          </form>
+        ))}
+      </section>
+    ),
+    location: (
+      <LocationPicker
+        lat={s.latitude}
+        lng={s.longitude}
+        address={s.address}
+        landmark={s.landmark}
+        directions={s.directions}
+        mapUrl={s.map_url}
+        action={saveLocation}
+      />
+    ),
+    details: (
+      <form action={saveDetails} className="panel">
+        <input type="hidden" name="tab" value="details" />
+        <h2>Shop details &amp; announcement</h2>
+        <Field label="Today's announcement banner (shown at top when enabled)" name="announcement" value={s.announcement} placeholder="e.g. Fresh Karimeen & Crab arrived today!" />
+        <label className="check" style={{ marginBottom: "1rem" }}>
+          <input type="checkbox" name="announcement_active" defaultChecked={s.announcement_active} />
+          Show announcement banner on home page
+        </label>
+        <Field label="Shop name" name="name" value={s.name} required />
+        <Field label="Name in Malayalam" name="name_ml" value={s.name_ml} />
+        <Field label="One-line description" name="tagline" value={s.tagline} />
+        <ImageUploadField label="Hero photo (optional, replaces illustration)" name="hero_image" defaultValue={s.hero_image} />
+        <Field label="Our story" name="story" value={s.story} area />
+        <Field label="Phone" name="phone" value={s.phone} type="tel" />
+        <Field label="WhatsApp number" name="whatsapp" value={s.whatsapp} type="tel" />
+        <Field label="Opens at" name="open_time" value={s.open_time} type="time" required />
+        <Field label="Closes at" name="close_time" value={s.close_time} type="time" required />
+        <label>
+          Weekly holiday
+          <select name="closed_day" defaultValue={s.closed_day}>
+            <option value={-1}>None</option>
+            {DAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}
+          </select>
+        </label>
+        <button className="button">Save details</button>
+      </form>
+    ),
+    account: (
+      <>
+        <section className="panel">
+          <h2>Admin Accessible Emails ({allowedEmails.length})</h2>
+          <p>Add email addresses that are allowed to register for an admin account at <code>/admin?mode=register</code>.</p>
+          <form action={addAllowedAdminEmail} className="row" style={{ marginBottom: "1rem" }}>
+            <input name="email" type="email" placeholder="partner@example.com" required aria-label="Authorized admin email" />
+            <button className="button">Add admin email</button>
+          </form>
+          {allowedEmails.map((a) => (
+            <form action={removeAllowedAdminEmail} className="row item" key={a.id}>
+              <input type="hidden" name="email" value={a.email} />
+              <span>
+                <strong>{a.email}</strong>
+                {registeredUsers.some((u) => u.email.toLowerCase() === a.email.toLowerCase()) ? " · Registered" : " · Invited (not registered yet)"}
+              </span>
+              {a.email.toLowerCase() !== user.email.toLowerCase() && (
+                <ConfirmDeleteButton formAction={removeAllowedAdminEmail} message={`Remove "${a.email}" from admin access?`} />
+              )}
             </form>
-          </>
-        )}
-      </div>
-    </div>
+          ))}
+          {registeredUsers
+            .filter((u) => !allowedEmails.some((a) => a.email.toLowerCase() === u.email.toLowerCase()))
+            .map((u) => (
+              <div className="row item" key={u.id}>
+                <span><strong>{u.email}</strong> · Registered ({u.name})</span>
+              </div>
+            ))}
+        </section>
+
+        <form action={changePassword} className="panel">
+          <h2>Change admin password</h2>
+          <p>Signed in as <strong>{user.email}</strong>. Update your login password below.</p>
+          <Field label="Current password" name="current_password" type="password" required />
+          <Field label="New password (min 6 characters)" name="new_password" type="password" minLength={6} required />
+          <Field label="Confirm new password" name="confirm" type="password" minLength={6} required />
+          <button className="button">Update password</button>
+        </form>
+      </>
+    ),
+  };
+
+  return (
+    <AdminTabs
+      initialTab={tab}
+      user={user}
+      navItems={navItems}
+      logoutAction={logout}
+      message={message}
+      sections={sections}
+    />
   );
 }

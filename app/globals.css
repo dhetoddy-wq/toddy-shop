@@ -1055,7 +1055,11 @@ input, textarea, select {
   gap: .5rem;
   padding: .55rem .85rem;
   border-radius: 10px;
-  border-bottom: none;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
   text-decoration: none;
   color: var(--ink);
   font-weight: 600;
