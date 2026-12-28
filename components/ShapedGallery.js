@@ -37,7 +37,7 @@ const SPACES = [
   {
     shape: "shape-cut",
     src: "/images/shop-mural.jpg",
-    title: "Dhe... Toddy Mural",
+    title: "ദേ... Toddy Mural",
     caption: "Our signature hand-painted wall celebrating nadan flavours.",
   },
   {
@@ -55,7 +55,7 @@ export default function ShapedGallery() {
   return (
     <section id="spaces" className="section">
       <div className="section-head">
-        <h2>{t("Inside Dhe... Toddy · Real Photos", "യഥാർത്ഥ ചിത്രങ്ങൾ")}</h2>
+        <h2>{t("Inside ദേ... Toddy · Real Photos", "യഥാർത്ഥ ചിത്രങ്ങൾ")}</h2>
         <div className="cat-pills no-print" style={{ margin: 0 }} role="group" aria-label="Photo color filter">
           {FILTERS.map((f) => (
             <button
