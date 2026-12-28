@@ -5,14 +5,16 @@ import ConfirmDeleteButton from "@/components/ConfirmDeleteButton";
 import ImageUploadField from "@/components/ImageUploadField";
 import LocationPicker from "@/components/LocationPicker";
 import { currentUser, sessionSecret } from "@/lib/auth";
-import { getGallery, getMenu, getReviews, getSettings, query } from "@/lib/db";
+import { getCarousel, getGallery, getMenu, getReviews, getSettings, query } from "@/lib/db";
 import { DAYS } from "@/lib/hours";
 import {
   addAllowedAdminEmail,
+  addCarouselItem,
   addGalleryItem,
   addItem,
   addReview,
   changePassword,
+  deleteCarouselItem,
   deleteGalleryItem,
   deleteItem,
   deleteReview,
@@ -24,6 +26,7 @@ import {
   resetPassword,
   saveDetails,
   saveLocation,
+  updateCarouselItem,
   updateGalleryItem,
   updateItem,
   updateReview,
@@ -143,9 +146,10 @@ export default async function Admin({ searchParams }) {
     );
   }
 
-  const [s, menu, gallery, reviews, allowedEmails, registeredUsers] = await Promise.all([
+  const [s, menu, carousel, gallery, reviews, allowedEmails, registeredUsers] = await Promise.all([
     getSettings(),
     getMenu(),
+    getCarousel(),
     getGallery(),
     getReviews(),
     query("select id, email from allowed_admin_emails order by id asc"),
@@ -156,12 +160,13 @@ export default async function Admin({ searchParams }) {
   const unavailableCount = menu.filter((i) => !i.available).length;
   const usingSupabaseDb = Boolean(process.env.DATABASE_URL);
   const usingSupabaseStorage = Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
-  const validTabs = ["overview", "menu", "gallery", "reviews", "location", "details", "account", "all"];
+  const validTabs = ["overview", "menu", "carousel", "gallery", "reviews", "location", "details", "account", "all"];
   const tab = validTabs.includes(params.tab) ? params.tab : "overview";
 
   const navItems = [
     { id: "overview", label: "Overview" },
     { id: "menu", label: "Menu & Rates", count: menu.length },
+    { id: "carousel", label: "Carousel Photos", count: carousel.length },
     { id: "gallery", label: "Gallery Photos", count: gallery.length },
     { id: "reviews", label: "Guest Reviews", count: reviews.length },
     { id: "location", label: "Shop Location" },
@@ -203,10 +208,11 @@ export default async function Admin({ searchParams }) {
           </div>
 
           <div className="admin-stat-card">
-            <span className="admin-stat-label">Gallery &amp; Reviews</span>
-            <strong>{gallery.length} photos · {reviews.length} reviews</strong>
+            <span className="admin-stat-label">Carousel, Gallery &amp; Reviews</span>
+            <strong>{carousel.length} carousel · {gallery.length} gallery · {reviews.length} reviews</strong>
             <p>Showcase photos and guest feedback shown on the home page.</p>
             <div className="row">
+              <Link href="/admin?tab=carousel#admin-content">Carousel →</Link>
               <Link href="/admin?tab=gallery#admin-content">Gallery →</Link>
               <Link href="/admin?tab=reviews#admin-content">Reviews →</Link>
             </div>
@@ -305,6 +311,39 @@ export default async function Admin({ searchParams }) {
           ))}
         </section>
       </>
+    ),
+    carousel: (
+      <section className="panel">
+        <div className="section-head">
+          <h2>Carousel photos ({carousel.length})</h2>
+          <span>Shown in the sliding photo carousel below the hero</span>
+        </div>
+        <form action={addCarouselItem} className="admin-item">
+          <input type="hidden" name="tab" value="carousel" />
+          <div className="admin-grid">
+            <Field label="Title / alt text (optional)" name="title" placeholder="e.g. Dining hut view" />
+            <Field label="Order" name="sort_order" type="number" defaultValue={carousel.length + 1} />
+          </div>
+          <ImageUploadField label="Photo URL or upload" name="image_url" required />
+          <button className="button">Add carousel photo</button>
+        </form>
+        {!carousel.length && <p>No carousel photos yet. Add your first photo above.</p>}
+        {carousel.map((c) => (
+          <form action={updateCarouselItem} className="admin-item" key={`${c.id}-${c.title}-${c.sort_order}-${c.image_url}`}>
+            <input type="hidden" name="id" value={c.id} />
+            <input type="hidden" name="tab" value="carousel" />
+            <div className="admin-grid">
+              <label>Title / alt text<input name="title" defaultValue={c.title} /></label>
+              <label>Order<input name="sort_order" type="number" defaultValue={c.sort_order} /></label>
+            </div>
+            <ImageUploadField label="Photo URL or upload" name="image_url" defaultValue={c.image_url} required />
+            <div className="row">
+              <button className="button">Save</button>
+              <ConfirmDeleteButton formAction={deleteCarouselItem} message={`Delete carousel photo "${c.title || c.id}"?`} />
+            </div>
+          </form>
+        ))}
+      </section>
     ),
     gallery: (
       <section className="panel">

@@ -63,6 +63,13 @@ create table if not exists gallery_items (
   image_url text not null
 );
 
+create table if not exists carousel_items (
+  id serial primary key,
+  title text not null default '',
+  image_url text not null,
+  sort_order int not null default 0
+);
+
 create table if not exists reviews (
   id serial primary key,
   author text not null,
@@ -86,5 +93,6 @@ alter table menu_items enable row level security;
 alter table users enable row level security;
 alter table password_resets enable row level security;
 alter table gallery_items enable row level security;
+alter table carousel_items enable row level security;
 alter table reviews enable row level security;
 alter table allowed_admin_emails enable row level security;

@@ -23,7 +23,7 @@ async function requireAdmin() {
   if (!(await isAdmin())) redirect("/admin");
 }
 
-const VALID_TABS = new Set(["overview", "menu", "gallery", "reviews", "location", "details", "account", "all"]);
+const VALID_TABS = new Set(["overview", "menu", "carousel", "gallery", "reviews", "location", "details", "account", "all"]);
 
 function done(message, form, fallbackTab = "") {
   revalidatePath("/", "layout");
@@ -361,6 +361,44 @@ export async function deleteGalleryItem(form) {
   await requireAdmin();
   await query("delete from gallery_items where id=$1", [Number(form.get("id")) || 0]);
   done("saved", form, "gallery");
+}
+
+export async function addCarouselItem(form) {
+  await requireAdmin();
+  const imageUrl = imageUrlOf(form);
+  if (imageUrl) {
+    const title = text(form, "title", 100);
+    const sortOrder = Number.isFinite(Number(form.get("sort_order"))) ? Math.round(Number(form.get("sort_order"))) : 0;
+    await query("insert into carousel_items (title, image_url, sort_order) values ($1,$2,$3)", [
+      title,
+      imageUrl,
+      sortOrder,
+    ]);
+  }
+  done("saved", form, "carousel");
+}
+
+export async function updateCarouselItem(form) {
+  await requireAdmin();
+  const id = Number(form.get("id")) || 0;
+  const imageUrl = imageUrlOf(form);
+  if (id && imageUrl) {
+    const title = text(form, "title", 100);
+    const sortOrder = Number.isFinite(Number(form.get("sort_order"))) ? Math.round(Number(form.get("sort_order"))) : 0;
+    await query("update carousel_items set title=$1, image_url=$2, sort_order=$3 where id=$4", [
+      title,
+      imageUrl,
+      sortOrder,
+      id,
+    ]);
+  }
+  done("saved", form, "carousel");
+}
+
+export async function deleteCarouselItem(form) {
+  await requireAdmin();
+  await query("delete from carousel_items where id=$1", [Number(form.get("id")) || 0]);
+  done("saved", form, "carousel");
 }
 
 export async function addReview(form) {

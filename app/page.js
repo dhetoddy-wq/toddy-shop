@@ -1,5 +1,3 @@
-import { readdir } from "node:fs/promises";
-import path from "node:path";
 import FindUs from "@/components/FindUs";
 import InquiryBuilder from "@/components/InquiryBuilder";
 import { LangText } from "@/components/LanguageContext";
@@ -10,7 +8,7 @@ import PhotoCarousel from "@/components/PhotoCarousel";
 import PrintRatesButton from "@/components/PrintRatesButton";
 import ReviewCarousel from "@/components/ReviewCarousel";
 import ShapedGallery from "@/components/ShapedGallery";
-import { getGallery, getMenu, getReviews, getSettings } from "@/lib/db";
+import { getCarousel, getGallery, getMenu, getReviews, getSettings } from "@/lib/db";
 import { mapLink } from "@/lib/geo";
 import { DAYS, formatTime } from "@/lib/hours";
 
@@ -49,17 +47,13 @@ const DEFAULT_IMAGES = {
 };
 
 export default async function Home() {
-  const [s, rawMenu, gallery, reviews, carouselFiles] = await Promise.all([
+  const [s, rawMenu, carouselImages, gallery, reviews] = await Promise.all([
     getSettings(),
     getMenu(),
+    getCarousel(),
     getGallery(),
     getReviews(),
-    readdir(path.join(process.cwd(), "public", "carousel")).catch(() => []),
   ]);
-  const carouselImages = carouselFiles
-    .filter((f) => /\.(jpe?g|png|webp|gif|avif)$/i.test(f))
-    .sort()
-    .map((f) => `/carousel/${encodeURIComponent(f)}`);
   const menu = rawMenu.map((item) => ({
     ...item,
     image_url: item.image_url || DEFAULT_IMAGES[item.name] || "",

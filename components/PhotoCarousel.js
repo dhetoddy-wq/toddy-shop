@@ -33,17 +33,22 @@ export default function PhotoCarousel({ images }) {
     >
       <div className="photo-carousel-viewport">
         <div className="photo-carousel-track" style={{ transform: `translateX(-${index * 100}%)` }}>
-          {images.map((src, i) => (
-            <div className="photo-carousel-slide" key={src}>
-              <img src={src} alt="" className="photo-carousel-bg" aria-hidden="true" loading={i < 2 ? "eager" : "lazy"} />
-              <img
-                src={src}
-                alt={`Dhe... Toddy Family Restaurant photo ${i + 1}`}
-                className="photo-carousel-fg"
-                loading={i < 2 ? "eager" : "lazy"}
-              />
-            </div>
-          ))}
+          {images.map((item, i) => {
+            const src = typeof item === "string" ? item : item.image_url;
+            const alt = (typeof item === "object" && item.title) || `Dhe... Toddy Family Restaurant photo ${i + 1}`;
+            const key = (typeof item === "object" && item.id) || src;
+            return (
+              <div className="photo-carousel-slide" key={key}>
+                <img src={src} alt="" className="photo-carousel-bg" aria-hidden="true" loading={i < 2 ? "eager" : "lazy"} />
+                <img
+                  src={src}
+                  alt={alt}
+                  className="photo-carousel-fg"
+                  loading={i < 2 ? "eager" : "lazy"}
+                />
+              </div>
+            );
+          })}
         </div>
 
         {count > 1 && (

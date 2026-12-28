@@ -76,6 +76,7 @@ export default function AdminTabs({
         {message && <p className="notice" role="status">{message}</p>}
         {show("overview") && sections.overview}
         {show("menu") && sections.menu}
+        {show("carousel") && sections.carousel}
         {show("gallery") && sections.gallery}
         {show("reviews") && sections.reviews}
         {show("location") && sections.location}
