@@ -59,7 +59,20 @@ export default function AdminTabs({
         </div>
       </aside>
 
-      <div id="admin-content" className="admin-main">
+      <div
+        id="admin-content"
+        className="admin-main"
+        onClick={(e) => {
+          const link = e.target.closest('a[href^="/admin?tab="]');
+          if (!link) return;
+          const url = new URL(link.href, window.location.origin);
+          const nextTab = url.searchParams.get("tab");
+          if (nextTab) {
+            e.preventDefault();
+            selectTab(nextTab);
+          }
+        }}
+      >
         {message && <p className="notice" role="status">{message}</p>}
         {show("overview") && sections.overview}
         {show("menu") && sections.menu}

@@ -388,12 +388,12 @@ export default async function Admin({ searchParams }) {
     ),
     location: (
       <LocationPicker
-        lat={s.latitude}
-        lng={s.longitude}
-        address={s.address}
-        landmark={s.landmark}
-        directions={s.directions}
-        mapUrl={s.map_url}
+        lat={Number(s.latitude) || 10.7285}
+        lng={Number(s.longitude) || 76.6852}
+        address={s.address || ""}
+        landmark={s.landmark || ""}
+        directions={s.directions || ""}
+        mapUrl={s.map_url || ""}
         action={saveLocation}
       />
     ),
