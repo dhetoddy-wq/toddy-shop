@@ -941,23 +941,37 @@ input, textarea, select {
 .admin-sidebar-head h1 { margin: 0 0 .35rem; font-size: 1.35rem; }
 .admin-user { margin: 0; display: grid; gap: .1rem; font-size: .88rem; color: var(--muted); word-break: break-word; }
 .admin-user strong { color: var(--ink); }
-.admin-nav { display: flex; flex-wrap: wrap; gap: .4rem; }
-@media (min-width: 820px) { .admin-nav { flex-direction: column; } }
+.admin-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-left: 0;
+  align-items: center;
+  width: 100%;
+}
+@media (min-width: 820px) {
+  .admin-nav {
+    flex-direction: column;
+    align-items: stretch;
+    gap: .3rem;
+  }
+}
 .admin-nav-link {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: .5rem;
-  padding: .55rem .8rem;
+  padding: .55rem .85rem;
   border-radius: 10px;
+  border-bottom: none;
   text-decoration: none;
   color: var(--ink);
   font-weight: 600;
-  font-size: .94rem;
+  font-size: .92rem;
   transition: background .15s ease, color .15s ease;
 }
-.admin-nav-link:hover { background: rgba(255, 255, 255, 0.7); }
-.admin-nav-link.active { background: var(--leaf); color: #fff; }
+.admin-nav-link:hover { background: rgba(255, 255, 255, 0.72); border-bottom: none; }
+.admin-nav-link.active { background: var(--leaf); color: #fff; border-bottom: none; }
 .admin-badge {
   font-size: .78rem;
   font-weight: 700;

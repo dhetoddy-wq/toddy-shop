@@ -255,6 +255,13 @@ export default async function Admin({ searchParams }) {
                   Image uploads: {usingSupabaseStorage ? "Supabase Storage (cloud)" : "Local disk (/uploads)"}
                 </p>
               </div>
+
+              <div className="admin-stat-card">
+                <span className="admin-stat-label">Admin Access &amp; Password</span>
+                <strong>{allowedEmails.length} authorized {allowedEmails.length === 1 ? "email" : "emails"}</strong>
+                <p>Manage who can register as admin or update your password.</p>
+                <Link href="/admin?tab=account">Manage access &amp; password →</Link>
+              </div>
             </div>
           </section>
         )}
