@@ -24,7 +24,7 @@
   --blur: blur(26px) saturate(210%);
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; overflow-x: clip; }
+html { scroll-behavior: smooth; }
 :focus-visible { outline: 2.5px solid var(--clay); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -925,7 +925,14 @@ input, textarea, select {
 .admin-shell { display: grid; gap: 1.25rem; align-items: start; margin-top: 1.5rem; }
 @media (min-width: 820px) {
   .admin-shell { grid-template-columns: 250px minmax(0, 1fr); }
-  .admin-sidebar { position: sticky; top: 5.5rem; max-height: calc(100vh - 6.5rem); overflow-y: auto; }
+  .admin-sidebar {
+    position: sticky;
+    top: 5.25rem;
+    align-self: start;
+    max-height: calc(100vh - 6.25rem);
+    overflow-y: auto;
+    z-index: 5;
+  }
 }
 .admin-sidebar {
   background: var(--glass-sheen);
