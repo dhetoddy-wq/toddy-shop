@@ -466,37 +466,41 @@ body { overflow-x: clip; }
 .photo-carousel { margin-top: 1.5rem; }
 .photo-carousel-viewport {
   position: relative;
+  overflow: hidden;
   border-radius: 22px;
   border: 1.5px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
   background: var(--glass-sheen);
-  -webkit-backdrop-filter: var(--blur);
-  backdrop-filter: var(--blur);
-  padding: .85rem;
 }
-.photo-carousel-strip {
+.photo-carousel-track {
   display: flex;
-  gap: .85rem;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  align-items: center;
+  transition: transform .45s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.photo-carousel-strip::-webkit-scrollbar { display: none; }
-.photo-carousel-card {
-  flex: 0 0 auto;
-  scroll-snap-align: start;
-  border-radius: 14px;
+.photo-carousel-slide {
+  position: relative;
+  flex: 0 0 100%;
+  min-width: 100%;
+  height: clamp(260px, 46vw, 460px);
   overflow: hidden;
-  border: 1.5px solid rgba(255, 255, 255, 0.85);
-  box-shadow: 0 6px 18px rgba(31, 38, 34, 0.1);
-  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
-.photo-carousel-card img {
-  height: clamp(240px, 38vw, 380px);
-  width: auto;
-  max-width: calc(100vw - 70px);
+.photo-carousel-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(26px) saturate(1.25) brightness(0.92);
+  transform: scale(1.12);
+  pointer-events: none;
+}
+.photo-carousel-fg {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
   display: block;
 }
@@ -504,6 +508,7 @@ body { overflow-x: clip; }
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
+  z-index: 2;
   width: 40px;
   height: 40px;
   border-radius: 50%;

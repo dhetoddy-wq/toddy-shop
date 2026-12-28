@@ -1,8 +1,7 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function PhotoCarousel({ images }) {
-  const trackRef = useRef(null);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
@@ -12,41 +11,15 @@ export default function PhotoCarousel({ images }) {
     if (count <= 1 || paused) return;
     if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = setInterval(() => {
-      const el = trackRef.current;
-      if (!el) return;
-      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 12;
-      if (atEnd) {
-        el.scrollTo({ left: 0, behavior: "smooth" });
-        setIndex(0);
-      } else {
-        const step = Math.max(240, Math.round(el.clientWidth * 0.55));
-        el.scrollBy({ left: step, behavior: "smooth" });
-      }
+      setIndex((i) => (i + 1) % count);
     }, 2200);
     return () => clearInterval(id);
   }, [count, paused]);
 
   if (!count) return null;
 
-  const stepBy = (dir) => {
-    const el = trackRef.current;
-    if (!el) return;
-    const step = Math.max(240, Math.round(el.clientWidth * 0.65));
-    if (dir < 0 && el.scrollLeft <= 8) {
-      el.scrollTo({ left: el.scrollWidth, behavior: "smooth" });
-    } else if (dir > 0 && el.scrollLeft + el.clientWidth >= el.scrollWidth - 12) {
-      el.scrollTo({ left: 0, behavior: "smooth" });
-    } else {
-      el.scrollBy({ left: dir * step, behavior: "smooth" });
-    }
-  };
-
-  const onScroll = () => {
-    const el = trackRef.current;
-    if (!el || el.scrollWidth <= el.clientWidth) return;
-    const ratio = el.scrollLeft / (el.scrollWidth - el.clientWidth);
-    setIndex(Math.min(count - 1, Math.max(0, Math.round(ratio * (count - 1)))));
-  };
+  const prev = () => setIndex((i) => (i - 1 + count) % count);
+  const next = () => setIndex((i) => (i + 1) % count);
 
   return (
     <section
@@ -59,20 +32,26 @@ export default function PhotoCarousel({ images }) {
       aria-label="Shop photo carousel"
     >
       <div className="photo-carousel-viewport">
-        <div ref={trackRef} className="photo-carousel-strip" onScroll={onScroll}>
+        <div className="photo-carousel-track" style={{ transform: `translateX(-${index * 100}%)` }}>
           {images.map((src, i) => (
-            <div className="photo-carousel-card" key={src}>
-              <img src={src} alt={`Dhe... Toddy Family Restaurant photo ${i + 1}`} loading={i < 4 ? "eager" : "lazy"} />
+            <div className="photo-carousel-slide" key={src}>
+              <img src={src} alt="" className="photo-carousel-bg" aria-hidden="true" loading={i < 2 ? "eager" : "lazy"} />
+              <img
+                src={src}
+                alt={`Dhe... Toddy Family Restaurant photo ${i + 1}`}
+                className="photo-carousel-fg"
+                loading={i < 2 ? "eager" : "lazy"}
+              />
             </div>
           ))}
         </div>
 
         {count > 1 && (
           <>
-            <button type="button" className="carousel-btn carousel-btn--prev" onClick={() => stepBy(-1)} aria-label="Previous photos">
+            <button type="button" className="carousel-btn carousel-btn--prev" onClick={prev} aria-label="Previous photo">
               ‹
             </button>
-            <button type="button" className="carousel-btn carousel-btn--next" onClick={() => stepBy(1)} aria-label="Next photos">
+            <button type="button" className="carousel-btn carousel-btn--next" onClick={next} aria-label="Next photo">
               ›
             </button>
           </>
