@@ -265,7 +265,7 @@ export async function saveDetails(form) {
       Number.isInteger(day) && day >= -1 && day <= 6 ? day : -1,
       text(form, "announcement", 240),
       form.get("announcement_active") === "on",
-      imageUrlOf(form),
+      imageUrlOf(form, "hero_image"),
     ]
   );
   done("saved", form, "details");
@@ -277,8 +277,8 @@ const price = (form) => {
   return raw && value >= 0 && value <= 100000 ? value : null;
 };
 
-const imageUrlOf = (form) => {
-  const raw = text(form, "image_url", 500);
+const imageUrlOf = (form, key = "image_url") => {
+  const raw = text(form, key, 500);
   if (!raw) return "";
   return /^(\/[^\s]+|https?:\/\/[^\s]+)$/i.test(raw) ? raw : "";
 };

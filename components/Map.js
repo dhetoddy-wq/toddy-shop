@@ -9,8 +9,10 @@ export default function Map({ lat, lng, label, visitor, onPick }) {
   const state = useRef(null);
   const pick = useRef(onPick);
   const latest = useRef({});
+  const safeLat = Number.isFinite(Number(lat)) ? Number(lat) : 10.7285;
+  const safeLng = Number.isFinite(Number(lng)) ? Number(lng) : 76.6852;
   pick.current = onPick;
-  latest.current = { lat, lng, visitor };
+  latest.current = { lat: safeLat, lng: safeLng, visitor };
 
   function draw() {
     const s = state.current;
@@ -49,6 +51,9 @@ export default function Map({ lat, lng, label, visitor, onPick }) {
       }
       state.current = { L, map, shop };
       draw();
+      setTimeout(() => {
+        if (!cancelled) map.invalidateSize();
+      }, 150);
     });
     return () => {
       cancelled = true;

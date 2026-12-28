@@ -66,9 +66,9 @@ export default async function Home() {
   }));
 
   const availableCount = menu.filter((i) => i.available).length;
-  const phone = s.phone.replace(/[^\d+]/g, "");
+  const phone = (s.phone || "").replace(/[^\d+]/g, "");
   const telHref = phone ? `tel:${phone.length === 10 ? `+91${phone}` : phone}` : "";
-  const whatsapp = s.whatsapp.replace(/\D/g, "");
+  const whatsapp = (s.whatsapp || "").replace(/\D/g, "");
   const waHref = whatsapp
     ? `https://wa.me/${whatsapp.length === 10 ? "91" : ""}${whatsapp}?text=${encodeURIComponent(`Hi ${s.name}, I would like to inquire about today's menu and seating.`)}`
     : "";
